@@ -1,0 +1,123 @@
+{
+  "cast": {
+    "kip": "kip",
+    "leo": "red",
+    "mia": "mia"
+  },
+  "beats": [
+    {
+      "text": "In this town, if your heart beats over a hundred, you glow bright pink.",
+      "set": "school_hall",
+      "place": {
+        "kip": [-8.0, 0.0, -90],
+        "leo": [1.8, 1.5, 90],
+        "mia": [3.5, -1.5, 90]
+      },
+      "do": [
+        { "who": "kip", "do": "run", "to": [-1.2, 0.0], "at": "w0" },
+        { "who": "mia", "do": "wave", "at": "w5" },
+        { "who": "kip", "do": "shock", "at": "w8" },
+        { "who": "leo", "do": "point", "xy": [-1.2, 0.0], "at": "w9" }
+      ],
+      "sfx": [["sparkle", "w8", 0.7]],
+      "life": [4, 2]
+    },
+    {
+      "text": "Whenever Mia smiled at me, everyone in the hallway saw.",
+      "set": "school_hall",
+      "place": {
+        "kip": [-1.5, 0.2, -70],
+        "mia": [2.2, -0.5, 90],
+        "leo": [-3.8, 1.8, -60]
+      },
+      "do": [
+        { "who": "mia", "do": "wave", "at": "w0" },
+        { "who": "mia", "do": "face", "face": "happy", "at": "w1" },
+        { "who": "kip", "do": "hop", "at": "w3" },
+        { "who": "kip", "do": "face", "face": "blushing", "at": "w4" },
+        { "who": "leo", "do": "pose", "pose": "shrug", "face": "shock", "at": "w6" }
+      ],
+      "sfx": [["sparkle", "w3", 0.8]],
+      "life": [4, 2]
+    },
+    {
+      "text": "Leo thought I was broken, so he dragged me straight to Mia's table.",
+      "set": "cafeteria",
+      "place": {
+        "leo": [-5.0, 0.8, -90],
+        "kip": [-7.5, 0.0, -90],
+        "mia": [2.5, 0.0, 90]
+      },
+      "do": [
+        { "who": "leo", "do": "walk", "to": [-0.5, 0.8], "at": "w0" },
+        { "who": "kip", "do": "walk", "to": [-2.8, 0.0], "at": "w0" },
+        { "who": "mia", "do": "face", "face": "grin", "at": "w5" }
+      ],
+      "life": [3, 2]
+    },
+    {
+      "text": "She asked if I was okay, and I lit up like a neon sign.",
+      "set": "cafeteria",
+      "place": {
+        "kip": [-1.8, 0.0, -80],
+        "mia": [1.8, 0.0, 80],
+        "leo": [-0.4, 2.2, 170]
+      },
+      "do": [
+        { "who": "mia", "do": "look", "turn": 10, "at": "w0" },
+        { "who": "kip", "do": "pose", "pose": "both_arms_up", "face": "scream", "at": "w6" },
+        { "who": "leo", "do": "pose", "pose": "facepalm", "face": "smug", "at": "w8" },
+        { "who": "mia", "do": "face", "face": "shock", "at": "w8" }
+      ],
+      "sfx": [["sparkle", "w6", 0.9]],
+      "life": [3, 2]
+    },
+    {
+      "text": "I tried running home before the whole school saw me.",
+      "set": "school_front",
+      "place": {
+        "kip": [-8.0, 0.5, -90],
+        "leo": [-11.5, 1.5, -90]
+      },
+      "do": [
+        { "who": "kip", "do": "run", "to": [7.5, 0.5], "at": "w0" },
+        { "who": "leo", "do": "run", "to": [3.0, 1.5], "at": "w1" }
+      ],
+      "bus": "w3",
+      "life": [4, 2]
+    },
+    {
+      "text": "Then a storm knocked out the power in the dark hallway.",
+      "set": "school_hall_night",
+      "place": {
+        "kip": [-3.0, 0.0, -70],
+        "mia": [2.0, -0.5, 90],
+        "leo": [-1.2, 1.8, -110]
+      },
+      "do": [
+        { "who": "mia", "do": "pose", "pose": "hands_on_face", "face": "worried", "at": "w1" },
+        { "who": "leo", "do": "pose", "pose": "shrug", "face": "nervous", "at": "w3" },
+        { "who": "kip", "do": "walk", "to": [-0.8, 0.0], "at": "w4" }
+      ],
+      "life": [2, 1]
+    },
+    {
+      "text": "Leo pushed me toward Mia, and I glowed bright enough to save everyone.",
+      "set": "school_hall_night",
+      "place": {
+        "kip": [-1.2, 0.0, -85],
+        "mia": [1.8, 0.0, 85],
+        "leo": [-3.6, 0.6, -80]
+      },
+      "do": [
+        { "who": "leo", "do": "point", "xy": [1.8, 0.0], "at": "w0" },
+        { "who": "kip", "do": "hop", "at": "w5" },
+        { "who": "kip", "do": "face", "face": "love", "at": "w6" },
+        { "who": "mia", "do": "face", "face": "happy", "at": "w7" },
+        { "who": "leo", "do": "pose", "pose": "both_arms_up", "face": "grin", "at": "w8" }
+      ],
+      "sfx": [["sparkle", "w5", 1.0]],
+      "life": [4, 2]
+    }
+  ]
+}

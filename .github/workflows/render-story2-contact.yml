@@ -1,0 +1,80 @@
+name: Story 2 Contact Frames (Blender)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/neon_heartbeat/**'
+      - 'scripts/build_kip.py'
+      - 'scripts/make_contact_sheet.py'
+      - '.github/workflows/render-story2-contact.yml'
+  workflow_dispatch:
+
+jobs:
+  contact-frames:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout runner repo
+        uses: actions/checkout@v4
+
+      - name: Clone town-story-engine on runner
+        run: |
+          git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: Install system deps (FFmpeg, Xvfb, Mesa/OpenGL libs)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+
+      - name: Setup Python and install requirements
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r upstream/requirements.txt
+
+      - name: Download and install Blender (5.0 or 4.5)
+        run: |
+          URL=$(curl -sL https://download.blender.org/release/Blender5.0/ | grep -oE 'blender-5\.0\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1 || true)
+          if [ -n "$URL" ]; then
+            FULL_URL="https://download.blender.org/release/Blender5.0/$URL"
+          else
+            URL=$(curl -sL https://download.blender.org/release/Blender4.5/ | grep -oE 'blender-4\.5\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1)
+            FULL_URL="https://download.blender.org/release/Blender4.5/$URL"
+          fi
+          curl -L "$FULL_URL" -o blender.tar.xz
+          sudo mkdir -p /opt/blender
+          sudo tar -xf blender.tar.xz --strip-components=1 -C /opt/blender
+          rm -f blender.tar.xz
+
+      - name: Build custom Kip avatar from fetched Roblox asset
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: |
+          python scripts/build_kip.py
+
+      - name: Stage, voice, and check Story 2 (neon_heartbeat)
+        run: |
+          cp -r projects/neon_heartbeat upstream/bounce/clips/neon_heartbeat
+          cd upstream
+          python make_video.py new neon_heartbeat --script bounce/clips/neon_heartbeat/script.txt
+          python make_video.py voice neon_heartbeat --target 18
+          python make_video.py check neon_heartbeat | tee ../check_report.txt
+
+      - name: Render 14 contact frames with Blender EEVEE
+        env:
+          BLENDER: /opt/blender/blender
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" python scripts/make_contact_sheet.py
+
+      - name: Upload contact sheet and check report
+        uses: actions/upload-artifact@v4
+        with:
+          name: story2-contact-frames
+          path: |
+            upstream/bounce/clips/neon_heartbeat/contact_sheet.jpg
+            check_report.txt
