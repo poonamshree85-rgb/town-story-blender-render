@@ -1,0 +1,35 @@
+name: Inspect Town Story Engine
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  inspect-repo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone town-story-engine on runner
+        run: |
+          git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: List directory tree and collect text files only
+        run: |
+          mkdir -p text_export
+          cd upstream
+          find . -maxdepth 5 -not -path '*/.git/*' | sort > ../text_export/TREE.txt
+          # Copy only text/doc/script/config files (skip binaries, images, audio, blends, node_modules)
+          find . -type f \
+            -not -path '*/.git/*' \
+            -not -path '*/node_modules/*' \
+            \( -name '*.md' -o -name '*.txt' -o -name '*.json' -o -name '*.py' -o -name '*.sh' -o -name '*.yml' -o -name '*.yaml' -o -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.mjs' -o -name '*.toml' -o -name '*.cfg' -o -name '*.ini' -o -name 'SKILL*' -o -name 'README*' \) \
+            -size -512k \
+            -exec cp --parents {} ../text_export/ \;
+          ls -la ../text_export
+
+      - name: Upload text files artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: town-story-text-files
+          path: text_export
