@@ -2,7 +2,7 @@
   "cast": {
     "kip": "kip_c",
     "leo": "leo_c",
-    "maya": "maya_c",
+    "maya": "mia",
     "milo": "milo_c",
     "dad": "dad_c",
     "mayor": "mayor_c",
@@ -13,30 +13,30 @@
       "text": "In this town, whenever you get embarrassed, you sink straight into the floor.",
       "set": "school_hall",
       "place": {
-        "kip": [-6.5, 0.2, -75],
-        "maya": [2.2, 0.2, 20],
-        "leo": [-0.1, -1.6, 0]
+        "kip": [-9.5, 0.2, -80],
+        "leo": [0.2, -0.3, 0],
+        "maya": [4.0, 0.2, 20]
       },
       "do": [
-        { "who": "kip", "do": "run", "to": [-2.0, 0.2], "at": "w0" },
+        { "who": "kip", "do": "run", "to": [-3.6, 0.2], "at": "w0" },
         { "who": "kip", "do": "turn", "yaw": -15, "at": "w6" },
         { "who": "kip", "do": "face", "face": "blushing", "at": "w6" },
         { "who": "kip", "do": "sink", "to": 1.8, "slam": true, "at": "w8" },
         { "who": "maya", "do": "wave", "at": "w4" },
-        { "who": "leo", "do": "point", "xy": [-2.0, 0.2], "at": "w8" }
+        { "who": "leo", "do": "point", "xy": [-3.6, 0.2], "at": "w8" }
       ],
       "shots": [
         { "at": "w0", "on": "kip", "size": "medium", "height": "chest", "az": -30, "follow": true },
         { "at": "w7", "on": ["kip", "leo", "maya"], "size": "group", "az": 0 }
       ],
-      "life": [1, 2]
+      "life": [0, 2]
     },
     {
       "text": "One awkward moment drops you to your knees, and a bad stumble drops you even deeper.",
       "set": "school_hall",
       "place": {
-        "milo": [-1.5, 0.2, -10],
-        "leo": [1.8, -0.4, 15]
+        "milo": [-2.2, 0.2, -10],
+        "leo": [2.2, -0.2, 15]
       },
       "do": [
         { "who": "milo", "do": "pose", "pose": "shrug", "face": "nervous", "at": "w0" },
@@ -48,14 +48,14 @@
         { "at": "w0", "on": ["milo", "leo"], "size": "group", "az": 0 },
         { "at": "w8", "on": "milo", "size": "medium", "height": "chest", "az": -10 }
       ],
-      "life": [1, 2]
+      "life": [0, 2]
     },
     {
       "text": "Even the mayor once sank right in front of the local police officer.",
       "set": "school_front",
       "place": {
-        "mayor": [-1.8, 0.4, -15],
-        "police": [1.8, 0.4, 15]
+        "mayor": [-2.4, 0.4, -15],
+        "police": [2.4, 0.4, 15]
       },
       "do": [
         { "who": "mayor", "do": "wave", "at": "w0" },
@@ -63,7 +63,8 @@
         { "who": "police", "do": "pose", "pose": "arms_crossed", "face": "shock", "at": "w4" }
       ],
       "shots": [
-        { "at": "w0", "on": ["mayor", "police"], "size": "group", "az": 0 }
+        { "at": "w0", "on": ["mayor", "police"], "size": "group", "az": 0 },
+        { "at": "w6", "on": "mayor", "size": "medium", "height": "chest", "az": -10 }
       ],
       "life": [0, 2]
     },
@@ -71,8 +72,8 @@
       "text": "My dad told me only one thing pulls you back up: making someone else smile.",
       "set": "driveway",
       "place": {
-        "dad": [-1.8, 0.4, -15],
-        "kip": [1.8, 0.4, 15]
+        "dad": [-2.4, 0.4, -15],
+        "kip": [2.4, 0.4, 15]
       },
       "do": [
         { "who": "dad", "do": "pose", "pose": "point", "face": "dotSmile", "at": "w1" },
@@ -89,9 +90,9 @@
       "text": "The problem was my best friend Leo, whose sister Maya was my secret crush.",
       "set": "cafeteria",
       "place": {
-        "leo": [-2.2, 0.2, -15],
-        "maya": [0.2, -1.6, 5],
-        "kip": [2.4, 0.2, 20]
+        "leo": [-3.6, 0.2, -15],
+        "maya": [0.0, -0.3, 0],
+        "kip": [3.6, 0.2, 15]
       },
       "do": [
         { "who": "leo", "do": "pose", "pose": "hips", "face": "smug", "at": "w1" },
@@ -102,64 +103,66 @@
         { "at": "w0", "on": ["leo", "maya", "kip"], "size": "group", "az": 0 },
         { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": 15 }
       ],
-      "life": [1, 2]
+      "life": [0, 2]
     },
     {
-      "text": "Every lunch, Leo yelled embarrassing secrets across the room just to watch me drop.",
+      "text": "Every lunch, Leo yelled embarrassing secrets across the cafeteria just to watch me drop.",
       "set": "cafeteria",
       "place": {
-        "leo": [-2.2, 0.2, -15],
-        "kip": [0.2, -1.5, 0],
-        "maya": [2.4, 0.2, 15]
+        "leo": [-3.6, 0.2, -15],
+        "kip": [0.0, -0.3, 0],
+        "maya": [3.6, 0.2, 15]
       },
       "do": [
-        { "who": "leo", "do": "point", "xy": [0.2, -1.5], "at": "w2" },
+        { "who": "leo", "do": "point", "xy": [0.0, -0.3], "at": "w2" },
         { "who": "leo", "do": "face", "face": "grin", "at": "w3" },
         { "who": "kip", "do": "sink", "to": 2.2, "slam": true, "at": "w8" },
         { "who": "kip", "do": "face", "face": "blushing", "at": "w7" },
         { "who": "maya", "do": "face", "face": "shock", "at": "w9" }
       ],
       "shots": [
-        { "at": "w0", "on": ["leo", "kip", "maya"], "size": "group", "az": 0 }
+        { "at": "w0", "on": ["leo", "kip", "maya"], "size": "group", "az": 0 },
+        { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": 0 }
       ],
-      "life": [1, 2]
+      "life": [0, 2]
     },
     {
       "text": "By Friday afternoon, I was terrified to even walk near her at the park.",
       "set": "park",
       "place": {
-        "kip": [-5.0, 0.2, -75],
-        "maya": [2.2, 0.2, 20]
+        "kip": [-7.5, 0.2, -75],
+        "maya": [2.8, 0.2, 20]
       },
       "do": [
-        { "who": "kip", "do": "walk", "to": [-1.8, 0.2], "at": "w0" },
+        { "who": "kip", "do": "walk", "to": [-2.8, 0.2], "at": "w0" },
         { "who": "kip", "do": "turn", "yaw": -15, "at": "w7" },
         { "who": "kip", "do": "face", "face": "nervous", "at": "w2" },
         { "who": "maya", "do": "face", "face": "happy", "at": "w6" }
       ],
       "shots": [
-        { "at": "w0", "on": ["kip", "maya"], "size": "group", "az": 0 }
+        { "at": "w0", "on": ["kip", "maya"], "size": "group", "az": 0 },
+        { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": -15 }
       ],
-      "life": [1, 2]
+      "life": [0, 2]
     },
     {
       "text": "She walked over and asked why I always vanished when she smiled at me.",
       "set": "park",
       "place": {
-        "maya": [4.5, 0.2, 75],
-        "kip": [-1.8, 0.2, -15],
-        "leo": [-3.8, -1.6, -15]
+        "maya": [6.0, 0.2, 75],
+        "kip": [0.0, -0.2, 0],
+        "leo": [-3.8, 0.2, -15]
       },
       "do": [
-        { "who": "maya", "do": "walk", "to": [1.5, 0.2], "at": "w0" },
+        { "who": "maya", "do": "walk", "to": [3.2, 0.2], "at": "w0" },
         { "who": "maya", "do": "turn", "yaw": 15, "at": "w4" },
         { "who": "maya", "do": "face", "face": "happy", "at": "w6" },
         { "who": "kip", "do": "sink", "to": 1.6, "at": "w8" },
         { "who": "leo", "do": "face", "face": "smug", "at": "w7" }
       ],
       "shots": [
-        { "at": "w0", "on": ["kip", "maya", "leo"], "size": "group", "az": 0 },
-        { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": -10 }
+        { "at": "w0", "on": ["leo", "kip", "maya"], "size": "group", "az": 0 },
+        { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": 0 }
       ],
       "life": [0, 2]
     },
@@ -167,18 +170,19 @@
       "text": "Before I could answer, Milo came sprinting out of control straight toward Maya!",
       "set": "school_front",
       "place": {
-        "milo": [-7.5, 0.5, -90],
-        "kip": [-1.2, -1.2, 0],
-        "maya": [3.0, 0.5, 25]
+        "milo": [-9.5, 0.4, -90],
+        "kip": [0.0, -0.4, 0],
+        "maya": [4.2, 0.4, 20]
       },
       "do": [
         { "who": "kip", "do": "sink", "to": 1.5, "dur": 0.05, "at": "w0" },
-        { "who": "milo", "do": "run", "to": [0.8, 0.5], "at": "w3" },
+        { "who": "milo", "do": "run", "to": [-3.2, 0.4], "at": "w3" },
+        { "who": "milo", "do": "turn", "yaw": -20, "at": "w8" },
         { "who": "maya", "do": "pose", "pose": "hands_on_face", "face": "scream", "at": "w7" }
       ],
       "shots": [
-        { "at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": -35, "follow": true },
-        { "at": "w6", "on": ["milo", "maya", "kip"], "size": "group", "az": 0 }
+        { "at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": -30, "follow": true },
+        { "at": "w7", "on": ["milo", "kip", "maya"], "size": "group", "az": 0 }
       ],
       "life": [0, 1]
     },
@@ -186,18 +190,19 @@
       "text": "I forgot to be embarrassed and popped out of the sidewalk like a rocket.",
       "set": "school_front",
       "place": {
-        "kip": [-0.5, 0.5, -10],
-        "maya": [2.8, 0.5, 20],
-        "milo": [-3.5, 0.5, -80]
+        "kip": [0.0, 0.4, 0],
+        "maya": [3.8, 0.4, 20],
+        "milo": [-5.0, 0.4, -75]
       },
       "do": [
         { "who": "kip", "do": "sink", "to": 1.8, "dur": 0.05, "at": "w0" },
         { "who": "kip", "do": "pop", "at": "w5" },
         { "who": "kip", "do": "face", "face": "shock", "at": "w5" },
-        { "who": "milo", "do": "run", "to": [-1.8, 0.5], "at": "w1" }
+        { "who": "milo", "do": "run", "to": [-2.8, 0.4], "at": "w1" }
       ],
       "shots": [
-        { "at": "w0", "on": "kip", "size": "medium", "height": "chest", "az": -10 }
+        { "at": "w0", "on": "kip", "size": "medium", "height": "chest", "az": -10 },
+        { "at": "w6", "on": ["milo", "kip", "maya"], "size": "group", "az": 0 }
       ],
       "life": [0, 1]
     },
@@ -205,10 +210,10 @@
       "text": "I caught Milo mid-step, and we both tumbled straight into the grass.",
       "set": "school_front",
       "place": {
-        "kip": [-1.2, 6.2, -10],
-        "milo": [1.5, 6.2, 10],
-        "maya": [3.8, 1.5, 20],
-        "leo": [-3.8, 1.5, -20]
+        "kip": [-1.8, 7.2, -10],
+        "milo": [2.4, 7.2, 10],
+        "maya": [5.5, 2.5, 20],
+        "leo": [-5.5, 2.5, -20]
       },
       "do": [
         { "who": "kip", "do": "fall", "face": "dizzy", "at": "w4" },
@@ -217,7 +222,8 @@
         { "who": "leo", "do": "face", "face": "shock", "at": "w6" }
       ],
       "shots": [
-        { "at": "w0", "on": ["kip", "milo", "maya", "leo"], "size": "group", "az": 0 }
+        { "at": "w0", "on": ["kip", "milo"], "size": "group", "az": 0 },
+        { "at": "w5", "on": ["leo", "kip", "milo", "maya"], "size": "group", "az": 0 }
       ],
       "life": [0, 1]
     },
@@ -226,8 +232,8 @@
       "set": "school_front",
       "place": {
         "kip": [-0.8, 1.2, -10],
-        "maya": [1.5, 1.2, 20],
-        "leo": [-3.4, -0.5, -15]
+        "maya": [2.8, 1.2, 20],
+        "leo": [-4.5, 0.5, -15]
       },
       "do": [
         { "who": "kip", "do": "fall", "face": "worried", "at": "w0" },
@@ -236,7 +242,8 @@
         { "who": "leo", "do": "face", "face": "grin", "at": "w8" }
       ],
       "shots": [
-        { "at": "w0", "on": ["kip", "maya", "leo"], "size": "group", "az": 0 }
+        { "at": "w0", "on": ["leo", "kip", "maya"], "size": "group", "az": 0 },
+        { "at": "w7", "on": ["kip", "maya"], "size": "group", "az": 0 }
       ],
       "life": [0, 1]
     },
@@ -244,10 +251,10 @@
       "text": "Turns out Dad was right: one real smile lifted me all the way back up.",
       "set": "park",
       "place": {
-        "kip": [-1.2, 0.2, -10],
-        "maya": [1.4, 0.2, 15],
-        "leo": [-3.6, -1.2, -15],
-        "dad": [3.8, -1.2, 15]
+        "leo": [-4.8, 0.2, -20],
+        "kip": [-1.5, 0.2, -10],
+        "maya": [1.8, 0.2, 10],
+        "dad": [5.0, 0.2, 20]
       },
       "do": [
         { "who": "kip", "do": "hop", "at": "w5" },
@@ -257,10 +264,11 @@
         { "who": "dad", "do": "pose", "pose": "hips", "face": "dotSmile", "at": "w7" }
       ],
       "shots": [
-        { "at": "w0", "on": ["kip", "maya", "leo", "dad"], "size": "group", "az": 0 }
+        { "at": "w0", "on": ["leo", "kip", "maya", "dad"], "size": "group", "az": 0 },
+        { "at": "w6", "on": ["kip", "maya"], "size": "group", "az": 0 }
       ],
       "sfx": [["sparkle", "w5", 1.0]],
-      "life": [1, 2]
+      "life": [0, 2]
     }
   ]
 }

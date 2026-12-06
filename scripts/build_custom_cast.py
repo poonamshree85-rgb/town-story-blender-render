@@ -17,14 +17,13 @@ KAI_DIR = os.path.join(ROOT, "assets", "avatars_classic", "kai")
 kai = json.load(open(os.path.join(KAI_DIR, "avatar.json")))
 
 CHARACTERS = [
-    ("kip_c", 140471849933649, "hoodie", "jeans", "#FFD099"),
-    ("leo_c", 9897396789, "jacket", "jeans", "#F5CDB0"),
-    ("milo_c", 4904844800, "tee", "jeans", "#F5CDB0"),
-    ("dad_c", 2128423326, "shirt_tie", "slacks", "#E0AC86"),
-    ("mom_c", 110736695123655, "jacket", "slacks", "#EAC096"),
-    ("maya_c", 102799138912422, "sweater", "jeans", "#F5CDB0"),
-    ("mayor_c", 5933044292, "suit", "slacks", "#F5CDB0"),
-    ("police_c", 75973767, "shirt_tie", "slacks", "#E0AC86"),
+    ("kip_c", 140471849933649, "hoodie", "jeans", "#FFD099", "#2E5FA8", "#232B3A"),
+    ("leo_c", 9897396789, "jacket", "jeans", "#F5CDB0", "#C83838", "#242A36"),
+    ("milo_c", 4904844800, "tee", "jeans", "#F5CDB0", "#2E8B57", "#2A3444"),
+    ("dad_c", 2128423326, "shirt_tie", "slacks", "#E0AC86", "#D9E2EC", "#2E3A4A"),
+    ("mom_c", 110736695123655, "jacket", "slacks", "#EAC096", "#B8324F", "#2B2B35"),
+    ("mayor_c", 5933044292, "suit", "slacks", "#F5CDB0", "#2C2E3A", "#1E2028"),
+    ("police_c", 75973767, "shirt_tie", "slacks", "#E0AC86", "#23497D", "#1A2942"),
 ]
 
 ATTACH = {
@@ -38,14 +37,22 @@ ATTACH = {
 
 def sample_color(asset_ref, fallback):
     try:
-        m = rbxm.load(fetch.fetch(asset_ref))[0]
-        tex_ref = m.props.get("ShirtTemplate") or m.props.get("PantsTemplate") or asset_ref
-        img = Image.open(io.BytesIO(fetch.fetch(tex_ref))).convert("RGBA")
+        raw = fetch.fetch(asset_ref)
+        if fetch.kind(raw) in ("png", "jpg"):
+            img = Image.open(io.BytesIO(raw)).convert("RGBA")
+        else:
+            m = rbxm.load(raw)[0]
+            tex_ref = m.props.get("ShirtTemplate") or m.props.get("PantsTemplate") or m.props.get("Texture") or asset_ref
+            img = Image.open(io.BytesIO(fetch.fetch(tex_ref))).convert("RGBA")
         arr = np.asarray(img)
         h, w = arr.shape[:2]
-        patch = arr[int(h * 0.25):int(h * 0.6), int(w * 0.35):int(w * 0.65)]
+        # Sample Roblox 585x559 torso front (231..359, 74..202) or leg front (217..281, 355..483)
+        patch = arr[int(h * 0.16):int(h * 0.34), int(w * 0.42):int(w * 0.58)]
         vis = patch[patch[:, :, 3] > 200][:, :3]
-        if len(vis) == 0:
+        if len(vis) < 20:
+            patch = arr[int(h * 0.64):int(h * 0.84), int(w * 0.38):int(w * 0.47)]
+            vis = patch[patch[:, :, 3] > 200][:, :3]
+        if len(vis) < 20:
             vis = arr[arr[:, :, 3] > 200][:, :3]
         if len(vis) > 0:
             med = np.median(vis, axis=0).astype(int)
@@ -122,7 +129,7 @@ def hex_to_rgb01(h):
     return [round(int(h[i:i + 2], 16) / 255.0, 4) for i in (0, 2, 4)]
 
 
-for name, aid, top_style, bot_style, default_skin in CHARACTERS:
+for name, aid, top_style, bot_style, default_skin, def_shirt, def_pants in CHARACTERS:
     print(f"Building {name} from Roblox asset {aid}...")
     out_dir = os.path.join(ROOT, "assets", "avatars_classic", name)
     os.makedirs(out_dir, exist_ok=True)
@@ -136,8 +143,8 @@ for name, aid, top_style, bot_style, default_skin in CHARACTERS:
 
     sn = root.find("Shirt")
     pn = root.find("Pants")
-    shirt_col = sample_color(sn.props["ShirtTemplate"], "#3366AA") if sn and "ShirtTemplate" in sn.props else "#3366AA"
-    pants_col = sample_color(pn.props["PantsTemplate"], "#232B3A") if pn and "PantsTemplate" in pn.props else "#232B3A"
+    shirt_col = sample_color(sn.props["ShirtTemplate"], def_shirt) if sn and "ShirtTemplate" in sn.props else def_shirt
+    pants_col = sample_color(pn.props["PantsTemplate"], def_pants) if pn and "PantsTemplate" in pn.props else def_pants
     print(f"  skin={skin} shirt={shirt_col} pants={pants_col}")
 
     paint_body(skin, top_style, shirt_col, bot_style, pants_col, os.path.join(out_dir, "body.png"))
