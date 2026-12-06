@@ -1,0 +1,42 @@
+name: Fetch and Inspect Roblox Assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/inspect_assets.py'
+      - '.github/workflows/fetch-roblox-assets.yml'
+  workflow_dispatch:
+
+jobs:
+  inspect-assets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout runner repo
+        uses: actions/checkout@v4
+
+      - name: Clone town-story-engine on runner
+        run: |
+          git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: Setup Python and install requirements
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pillow
+
+      - name: Fetch and inspect Roblox assets with API key
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: |
+          python scripts/inspect_assets.py
+
+      - name: Upload assets inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-assets-report
+          path: assets_report.txt
