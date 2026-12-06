@@ -1,4 +1,4 @@
-name: Render Story 2 Full Preview Video (Cached Blender)
+name: Render Story 2 Full Preview Video (Parallel Matrix)
 
 on:
   push:
@@ -10,24 +10,81 @@ on:
   workflow_dispatch:
 
 jobs:
-  render-video:
+  prepare:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout runner repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Clone town-story-engine on runner
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: Install system deps
         run: |
-          git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
 
-      - name: Install system deps (FFmpeg, Xvfb, Mesa/OpenGL libs)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r upstream/requirements.txt
+
+      - name: Build Kip avatar from fetched Roblox asset
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python scripts/build_kip.py
+
+      - name: Stage, voice (en-US-AndrewNeural), and check Story 2
+        run: |
+          cp upstream/settings.example.json upstream/settings.json
+          python -c '
+          import json
+          p = "upstream/settings.json"
+          d = json.load(open(p))
+          d["voice"]["provider"] = "edge"
+          d["voice"]["edge_voice"] = "en-US-AndrewNeural"
+          d["voice"]["speed"] = 1.12
+          json.dump(d, open(p, "w"), indent=2)
+          '
+          cp -r projects/neon_heartbeat upstream/bounce/clips/neon_heartbeat
+          cd upstream
+          python make_video.py new neon_heartbeat --script bounce/clips/neon_heartbeat/script.txt
+          python make_video.py voice neon_heartbeat --target 18
+          python make_video.py check neon_heartbeat | tee ../check_report.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepared-story2
+          path: |
+            upstream/assets/avatars_classic/kip
+            upstream/bounce/clips/neon_heartbeat
+            upstream/settings.json
+            check_report.txt
+
+  render-seg:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        seg: [0, 1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: Install system deps (Xvfb + Mesa/OpenGL + FFmpeg)
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
 
-      - name: Setup Python with pip cache
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -45,7 +102,7 @@ jobs:
           path: ~/blender
           key: blender-linux-x64-v5
 
-      - name: Install Blender (only if cache miss)
+      - name: Install Blender (if cache miss)
         if: steps.cache-blender.outputs.cache-hit != 'true'
         run: |
           URL=$(curl -sL https://download.blender.org/release/Blender5.0/ | grep -oE 'blender-5\.0\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1 || true)
@@ -60,46 +117,76 @@ jobs:
           tar -xf blender.tar.xz --strip-components=1 -C ~/blender
           rm -f blender.tar.xz
 
-      - name: Build custom Kip avatar from fetched Roblox asset
-        env:
-          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
-        run: |
-          python scripts/build_kip.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-story2
+          path: prepared
 
-      - name: Stage, voice (en-US-AndrewNeural), and check Story 2
-        run: |
-          cp upstream/settings.example.json upstream/settings.json
-          python -c '
-          import json, os
-          p = "upstream/settings.json"
-          d = json.load(open(p))
-          d["blender"] = os.path.expanduser("~/blender/blender")
-          d["voice"]["provider"] = "edge"
-          d["voice"]["edge_voice"] = "en-US-AndrewNeural"
-          d["voice"]["speed"] = 1.12
-          d["render_jobs"] = 4
-          json.dump(d, open(p, "w"), indent=2)
-          '
-          cp -r projects/neon_heartbeat upstream/bounce/clips/neon_heartbeat
-          cd upstream
-          python make_video.py new neon_heartbeat --script bounce/clips/neon_heartbeat/script.txt
-          python make_video.py voice neon_heartbeat --target 18
-          python make_video.py check neon_heartbeat | tee ../check_report.txt
-
-      - name: Render Story 2 video with Blender EEVEE
+      - name: Render segment ${{ matrix.seg }} with Blender EEVEE
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
+          cp -r prepared/upstream/* upstream/
           export BLENDER="$HOME/blender/blender"
           cd upstream
-          xvfb-run -a -s "-screen 0 1280x720x24" python make_video.py preview neon_heartbeat --jobs 4
+          SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py bounce/clips/neon_heartbeat/story.py --fps 24 --res 540x960 --samples 6 --sheet-only --out bounce/clips/neon_heartbeat/segs/${{ matrix.seg }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ matrix.seg }}
+          path: |
+            upstream/bounce/clips/neon_heartbeat/segs/${{ matrix.seg }}/frames
+            upstream/bounce/clips/neon_heartbeat/segs/${{ matrix.seg }}/bake.json
+
+  merge:
+    needs: [prepare, render-seg]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r upstream/requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-story2
+          path: prepared
+
+      - name: Download all rendered segments
+        uses: actions/download-artifact@v4
+        with:
+          pattern: seg-*
+          path: segs_dl
+
+      - name: Join frames, captions, SFX, music, and encode MP4
+        run: |
+          cp -r prepared/upstream/* upstream/
+          for i in 0 1 2 3 4 5 6; do
+            mkdir -p upstream/bounce/clips/neon_heartbeat/segs/$i
+            cp -r segs_dl/seg-$i/* upstream/bounce/clips/neon_heartbeat/segs/$i/
+          done
+          cd upstream
+          python bounce/tools/story_render.py bounce/clips/neon_heartbeat --only-post
           ls -lh bounce/clips/neon_heartbeat/out.mp4
 
-      - name: Upload rendered Story 2 video and check report
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: story2-neon-heartbeat-video
           path: |
             upstream/bounce/clips/neon_heartbeat/out.mp4
             upstream/bounce/clips/neon_heartbeat/sheet_*.jpg
-            check_report.txt
+            prepared/check_report.txt
