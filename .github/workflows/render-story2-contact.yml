@@ -1,13 +1,6 @@
 name: Story 2 Contact Frames (Blender)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'projects/neon_heartbeat/**'
-      - 'scripts/build_kip.py'
-      - 'scripts/make_contact_sheet.py'
-      - '.github/workflows/render-story2-contact.yml'
   workflow_dispatch:
 
 jobs:
