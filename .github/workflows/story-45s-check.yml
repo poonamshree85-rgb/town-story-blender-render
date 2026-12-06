@@ -1,13 +1,6 @@
 name: Story 45s Contact Sheet Check (Custom Roblox Cast)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'projects/sink_crush/**'
-      - 'scripts/build_custom_cast.py'
-      - 'scripts/check_sink_crush.py'
-      - '.github/workflows/story-45s-check.yml'
   workflow_dispatch:
 
 jobs:

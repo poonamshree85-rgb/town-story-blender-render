@@ -1,0 +1,196 @@
+name: Render 45s Sink Crush Video (13-Way Parallel Matrix)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/sink_crush/**'
+      - 'scripts/build_custom_cast.py'
+      - '.github/workflows/story-45s-render.yml'
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r upstream/requirements.txt
+
+      - name: Build ALL custom avatars from roblox char.txt via ROBLOX_API_KEY
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python scripts/build_custom_cast.py
+
+      - name: Stage, voice (45s en-US-AndrewNeural), and check sink_crush
+        run: |
+          cp upstream/settings.example.json upstream/settings.json
+          python -c '
+          import json
+          p = "upstream/settings.json"
+          d = json.load(open(p))
+          d["voice"]["provider"] = "edge"
+          d["voice"]["edge_voice"] = "en-US-AndrewNeural"
+          d["voice"]["speed"] = 1.06
+          json.dump(d, open(p, "w"), indent=2)
+          '
+          cp -r projects/sink_crush upstream/bounce/clips/sink_crush
+          cd upstream
+          python make_video.py new sink_crush --script bounce/clips/sink_crush/script.txt
+          python make_video.py voice sink_crush --target 45
+          python make_video.py check sink_crush | tee ../check_report.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prepared-sink-crush
+          path: |
+            upstream/assets/avatars_classic/kip_c
+            upstream/assets/avatars_classic/leo_c
+            upstream/assets/avatars_classic/milo_c
+            upstream/assets/avatars_classic/dad_c
+            upstream/assets/avatars_classic/mom_c
+            upstream/assets/avatars_classic/mayor_c
+            upstream/assets/avatars_classic/police_c
+            upstream/bounce/clips/sink_crush
+            upstream/settings.json
+            check_report.txt
+
+  render-seg:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        seg: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: Install system deps (Xvfb + Mesa/OpenGL + FFmpeg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r upstream/requirements.txt
+
+      - name: Cache Blender installation
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+
+      - name: Install Blender (if cache miss)
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          URL=$(curl -sL https://download.blender.org/release/Blender5.0/ | grep -oE 'blender-5\.0\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1 || true)
+          if [ -n "$URL" ]; then
+            FULL_URL="https://download.blender.org/release/Blender5.0/$URL"
+          else
+            URL=$(curl -sL https://download.blender.org/release/Blender4.5/ | grep -oE 'blender-4\.5\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1)
+            FULL_URL="https://download.blender.org/release/Blender4.5/$URL"
+          fi
+          curl -L "$FULL_URL" -o blender.tar.xz
+          mkdir -p ~/blender
+          tar -xf blender.tar.xz --strip-components=1 -C ~/blender
+          rm -f blender.tar.xz
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-sink-crush
+          path: prepared
+
+      - name: Render segment ${{ matrix.seg }} with Blender EEVEE
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp -r prepared/upstream/* upstream/
+          export BLENDER="$HOME/blender/blender"
+          cd upstream
+          SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py bounce/clips/sink_crush/story.py --fps 24 --res 540x960 --samples 6 --sheet-only --out bounce/clips/sink_crush/segs/${{ matrix.seg }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sc-seg-${{ matrix.seg }}
+          path: |
+            upstream/bounce/clips/sink_crush/segs/${{ matrix.seg }}/frames
+            upstream/bounce/clips/sink_crush/segs/${{ matrix.seg }}/bake.json
+
+  merge:
+    needs: [prepare, render-seg]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r upstream/requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: prepared-sink-crush
+          path: prepared
+
+      - name: Download all 13 rendered segments
+        uses: actions/download-artifact@v4
+        with:
+          pattern: sc-seg-*
+          path: segs_dl
+
+      - name: Join frames, captions, SFX, music, and encode 45s MP4
+        run: |
+          cp -r prepared/upstream/* upstream/
+          for i in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
+            mkdir -p upstream/bounce/clips/sink_crush/segs/$i
+            cp -r segs_dl/sc-seg-$i/* upstream/bounce/clips/sink_crush/segs/$i/
+          done
+          cd upstream
+          python bounce/tools/story_render.py bounce/clips/sink_crush --only-post
+          ls -lh bounce/clips/sink_crush/out.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sink-crush-45s-video
+          path: |
+            upstream/bounce/clips/sink_crush/out.mp4
+            upstream/bounce/clips/sink_crush/sheet_*.jpg
+            prepared/check_report.txt
