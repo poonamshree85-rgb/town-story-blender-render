@@ -34,10 +34,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r upstream/requirements.txt
 
-      - name: Build ALL custom avatars from roblox char.txt via ROBLOX_API_KEY
+      - name: Build ALL custom avatars from roblox char.txt via ROBLOX_API_KEY & apply faces2
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
-        run: python scripts/build_custom_cast.py
+        run: |
+          python scripts/build_custom_cast.py
+          python scripts/apply_faces2.py
 
       - name: Stage, voice (45s en-US-AndrewNeural), and check sink_crush
         run: |
@@ -68,6 +70,8 @@ jobs:
             upstream/assets/avatars_classic/mom_c
             upstream/assets/avatars_classic/mayor_c
             upstream/assets/avatars_classic/police_c
+            upstream/assets/avatars_classic/mia
+            upstream/assets/generated/faces
             upstream/bounce/clips/sink_crush
             upstream/settings.json
             check_report.txt

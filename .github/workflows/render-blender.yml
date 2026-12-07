@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'scenes/**'
+      - 'faces2/**'
+      - 'scripts/apply_faces2.py'
       - '.github/workflows/render-blender.yml'
   workflow_dispatch:
 
@@ -29,12 +31,23 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+
       - name: Install Python packages
         run: |
           python -m pip install --upgrade pip
           pip install -r upstream/requirements.txt
 
-      - name: Download and install Blender (5.0 or 4.5)
+      - name: Cache Blender installation
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+
+      - name: Install Blender (if cache miss)
+        if: steps.cache-blender.outputs.cache-hit != 'true'
         run: |
           URL=$(curl -sL https://download.blender.org/release/Blender5.0/ | grep -oE 'blender-5\.0\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1 || true)
           if [ -n "$URL" ]; then
@@ -43,39 +56,31 @@ jobs:
             URL=$(curl -sL https://download.blender.org/release/Blender4.5/ | grep -oE 'blender-4\.5\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1)
             FULL_URL="https://download.blender.org/release/Blender4.5/$URL"
           fi
-          echo "Downloading $FULL_URL"
           curl -L "$FULL_URL" -o blender.tar.xz
-          sudo mkdir -p /opt/blender
-          sudo tar -xf blender.tar.xz --strip-components=1 -C /opt/blender
+          mkdir -p ~/blender
+          tar -xf blender.tar.xz --strip-components=1 -C ~/blender
           rm -f blender.tar.xz
-          /opt/blender/blender --version
 
-      - name: Configure settings and run setup_check
-        run: |
-          cp upstream/settings.example.json upstream/settings.json
-          python -c '
-          import json
-          p = "upstream/settings.json"
-          d = json.load(open(p))
-          d["blender"] = "/opt/blender/blender"
-          json.dump(d, open(p, "w"), indent=2)
-          '
-          cd upstream
-          python setup_check.py || true
-
-      - name: Bake scene and render frame 15 with Blender EEVEE
+      - name: Build custom cast (ROBLOX_API_KEY) and apply faces2.zip decals
         env:
-          BLENDER: /opt/blender/blender
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: |
+          python scripts/build_custom_cast.py
+          python scripts/apply_faces2.py
+
+      - name: Bake scene and render frame 18 (after timed face swap) with Blender EEVEE
+        env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
+          export BLENDER="$HOME/blender/blender"
           cp scenes/boys_town_still.py upstream/bounce/scenes/boys_town_still.py
           cd upstream
           python bounce/run.py bounce/scenes/boys_town_still.py --fps 24 --res 1080x1920 --samples 24 --quality final --curves --out bounce/out/boys_town_still
-          xvfb-run -a -s "-screen 0 1280x720x24" /opt/blender/blender -b --python bounce/render/blender_render.py -- bounce/out/boys_town_still/bake.json bounce/out/boys_town_still/frames --res 1080x1920 --samples 24 --quality final --frames 15-15
+          xvfb-run -a -s "-screen 0 1280x720x24" "$BLENDER" -b --python bounce/render/blender_render.py -- bounce/out/boys_town_still/bake.json bounce/out/boys_town_still/frames --res 1080x1920 --samples 24 --quality final --frames 18-18
           ls -lh bounce/out/boys_town_still/frames/
 
       - name: Upload Blender still render
         uses: actions/upload-artifact@v4
         with:
           name: town-story-blender-still
-          path: upstream/bounce/out/boys_town_still/frames/0015.png
+          path: upstream/bounce/out/boys_town_still/frames/0018.png
