@@ -236,6 +236,7 @@ jobs:
           OUT_MP4="upstream/bounce/clips/$CLIP/out.mp4"
           SHEET_FILES=$(ls upstream/bounce/clips/$CLIP/sheet_*.jpg 2>/dev/null | head -n 1 || true)
           gh release create "run-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
             "$OUT_MP4" ${SHEET_FILES:+"$SHEET_FILES"} \
             --title "${{ inputs.story_title || 'Town Story Video' }}" \
             --notes "${{ inputs.story_prompt || 'Rendered with Blender EEVEE + faces2' }}"
