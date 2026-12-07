@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       clip_name: ${{ steps.dyn.outputs.clip_name }}
       seg_matrix: ${{ steps.dyn.outputs.seg_matrix }}
@@ -104,7 +104,7 @@ jobs:
 
   render-seg:
     needs: prepare
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -175,7 +175,7 @@ jobs:
 
   merge:
     needs: [prepare, render-seg]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
