@@ -9,6 +9,38 @@ on:
       - 'scripts/apply_faces2.py'
       - '.github/workflows/render-blender.yml'
   workflow_dispatch:
+    inputs:
+      story_prompt:
+        description: 'Prompt or title for the beta still'
+        required: false
+        default: 'Boy & Girl Preview'
+      char_left:
+        description: 'Left character avatar'
+        required: false
+        default: 'kip_c'
+      char_right:
+        description: 'Right character avatar'
+        required: false
+        default: 'mia'
+      face_left:
+        description: 'Left character emotion face'
+        required: false
+        default: 'shock'
+      face_right:
+        description: 'Right character emotion face'
+        required: false
+        default: 'love'
+      set_name:
+        description: 'Scene set name'
+        required: false
+        default: 'school_front'
+      custom_cast_json:
+        description: 'Optional JSON list of custom Roblox avatars'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
   blender-render:
@@ -27,8 +59,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
 
-      - name: Setup Python and install requirements
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -64,6 +95,7 @@ jobs:
       - name: Build custom cast (ROBLOX_API_KEY) and apply faces2.zip decals
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          EXTRA_ROBLOX_CAST: ${{ inputs.custom_cast_json || '' }}
         run: |
           python scripts/build_custom_cast.py
           python scripts/apply_faces2.py
@@ -71,6 +103,11 @@ jobs:
       - name: Bake scene and render frame 18 (after timed face swap) with Blender EEVEE
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
+          STILL_CHAR_LEFT: ${{ inputs.char_left || 'kip_c' }}
+          STILL_CHAR_RIGHT: ${{ inputs.char_right || 'mia' }}
+          STILL_FACE_LEFT: ${{ inputs.face_left || 'shock' }}
+          STILL_FACE_RIGHT: ${{ inputs.face_right || 'love' }}
+          STILL_SET: ${{ inputs.set_name || 'school_front' }}
         run: |
           export BLENDER="$HOME/blender/blender"
           cp scenes/boys_town_still.py upstream/bounce/scenes/boys_town_still.py
@@ -84,3 +121,12 @@ jobs:
         with:
           name: town-story-blender-still
           path: upstream/bounce/out/boys_town_still/frames/0018.png
+
+      - name: Publish still image to GitHub Release for instant Gallery view
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "run-${{ github.run_id }}" \
+            upstream/bounce/out/boys_town_still/frames/0018.png \
+            --title "Beta Still: ${{ inputs.story_prompt || 'Boy & Girl Preview' }}" \
+            --notes "Rendered frame 18 with faces2 decals"

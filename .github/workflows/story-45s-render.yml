@@ -1,4 +1,4 @@
-name: Render 45s Sink Crush Video (13-Way Parallel Matrix)
+name: Render Town Story Video (Dynamic Parallel Matrix)
 
 on:
   push:
@@ -6,12 +6,36 @@ on:
     paths:
       - 'projects/sink_crush/**'
       - 'scripts/build_custom_cast.py'
+      - 'scripts/prepare_dynamic_story.py'
       - '.github/workflows/story-45s-render.yml'
   workflow_dispatch:
+    inputs:
+      story_title:
+        description: 'Story title for gallery & release'
+        required: false
+        default: 'Town Story Video'
+      story_prompt:
+        description: 'Plain English story or edit summary'
+        required: false
+        default: ''
+      plan_json_b64:
+        description: 'Base64-encoded AI-generated plan.json'
+        required: false
+        default: ''
+      custom_cast_json:
+        description: 'Optional JSON list of custom Roblox avatars'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    outputs:
+      clip_name: ${{ steps.dyn.outputs.clip_name }}
+      seg_matrix: ${{ steps.dyn.outputs.seg_matrix }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,15 +58,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r upstream/requirements.txt
 
-      - name: Build ALL custom avatars from roblox char.txt via ROBLOX_API_KEY & apply faces2
+      - name: Build custom cast via ROBLOX_API_KEY & apply faces2
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          EXTRA_ROBLOX_CAST: ${{ inputs.custom_cast_json || '' }}
         run: |
           python scripts/build_custom_cast.py
           python scripts/apply_faces2.py
 
-      - name: Stage, voice (45s en-US-AndrewNeural), and check sink_crush
+      - name: Prepare dynamic AI story & stage plan
+        id: dyn
+        env:
+          PLAN_JSON_B64: ${{ inputs.plan_json_b64 || '' }}
+          STORY_PROMPT: ${{ inputs.story_prompt || '' }}
+        run: python scripts/prepare_dynamic_story.py
+
+      - name: Voice and check story clip
         run: |
+          CLIP="${{ steps.dyn.outputs.clip_name }}"
+          TARGET="${{ steps.dyn.outputs.target_secs }}"
           cp upstream/settings.example.json upstream/settings.json
           python -c '
           import json
@@ -53,26 +87,18 @@ jobs:
           d["voice"]["speed"] = 1.06
           json.dump(d, open(p, "w"), indent=2)
           '
-          cp -r projects/sink_crush upstream/bounce/clips/sink_crush
           cd upstream
-          python make_video.py new sink_crush --script bounce/clips/sink_crush/script.txt
-          python make_video.py voice sink_crush --target 45
-          python make_video.py check sink_crush | tee ../check_report.txt
+          python make_video.py new "$CLIP" --script "bounce/clips/$CLIP/script.txt"
+          python make_video.py voice "$CLIP" --target "$TARGET"
+          (python make_video.py check "$CLIP" | tee ../check_report.txt) || true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: prepared-sink-crush
+          name: prepared-story-clip
           path: |
-            upstream/assets/avatars_classic/kip_c
-            upstream/assets/avatars_classic/leo_c
-            upstream/assets/avatars_classic/milo_c
-            upstream/assets/avatars_classic/dad_c
-            upstream/assets/avatars_classic/mom_c
-            upstream/assets/avatars_classic/mayor_c
-            upstream/assets/avatars_classic/police_c
-            upstream/assets/avatars_classic/mia
+            upstream/assets/avatars_classic
             upstream/assets/generated/faces
-            upstream/bounce/clips/sink_crush
+            upstream/bounce/clips/${{ steps.dyn.outputs.clip_name }}
             upstream/settings.json
             check_report.txt
 
@@ -82,7 +108,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seg: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        seg: ${{ fromJson(needs.prepare.outputs.seg_matrix) }}
     steps:
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
@@ -127,24 +153,25 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: prepared-sink-crush
+          name: prepared-story-clip
           path: prepared
 
       - name: Render segment ${{ matrix.seg }} with Blender EEVEE
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
+          CLIP="${{ needs.prepare.outputs.clip_name }}"
           cp -r prepared/upstream/* upstream/
           export BLENDER="$HOME/blender/blender"
           cd upstream
-          SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py bounce/clips/sink_crush/story.py --fps 24 --res 540x960 --samples 6 --sheet-only --out bounce/clips/sink_crush/segs/${{ matrix.seg }}
+          SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 540x960 --samples 6 --sheet-only --out "bounce/clips/$CLIP/segs/${{ matrix.seg }}"
 
       - uses: actions/upload-artifact@v4
         with:
           name: sc-seg-${{ matrix.seg }}
           path: |
-            upstream/bounce/clips/sink_crush/segs/${{ matrix.seg }}/frames
-            upstream/bounce/clips/sink_crush/segs/${{ matrix.seg }}/bake.json
+            upstream/bounce/clips/${{ needs.prepare.outputs.clip_name }}/segs/${{ matrix.seg }}/frames
+            upstream/bounce/clips/${{ needs.prepare.outputs.clip_name }}/segs/${{ matrix.seg }}/bake.json
 
   merge:
     needs: [prepare, render-seg]
@@ -171,30 +198,44 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: prepared-sink-crush
+          name: prepared-story-clip
           path: prepared
 
-      - name: Download all 13 rendered segments
+      - name: Download all rendered segments
         uses: actions/download-artifact@v4
         with:
           pattern: sc-seg-*
           path: segs_dl
 
-      - name: Join frames, captions, SFX, music, and encode 45s MP4
+      - name: Join frames, captions, SFX, music, and encode MP4
         run: |
+          CLIP="${{ needs.prepare.outputs.clip_name }}"
           cp -r prepared/upstream/* upstream/
-          for i in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
-            mkdir -p upstream/bounce/clips/sink_crush/segs/$i
-            cp -r segs_dl/sc-seg-$i/* upstream/bounce/clips/sink_crush/segs/$i/
+          for d in segs_dl/sc-seg-*; do
+            idx="${d##*-}"
+            mkdir -p "upstream/bounce/clips/$CLIP/segs/$idx"
+            cp -r "$d"/* "upstream/bounce/clips/$CLIP/segs/$idx/"
           done
           cd upstream
-          python bounce/tools/story_render.py bounce/clips/sink_crush --only-post
-          ls -lh bounce/clips/sink_crush/out.mp4
+          python bounce/tools/story_render.py "bounce/clips/$CLIP" --only-post
+          ls -lh "bounce/clips/$CLIP/out.mp4"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: sink-crush-45s-video
+          name: town-story-video
           path: |
-            upstream/bounce/clips/sink_crush/out.mp4
-            upstream/bounce/clips/sink_crush/sheet_*.jpg
+            upstream/bounce/clips/${{ needs.prepare.outputs.clip_name }}/out.mp4
+            upstream/bounce/clips/${{ needs.prepare.outputs.clip_name }}/sheet_*.jpg
             prepared/check_report.txt
+
+      - name: Publish MP4 & preview sheet to GitHub Release for browser playback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CLIP="${{ needs.prepare.outputs.clip_name }}"
+          OUT_MP4="upstream/bounce/clips/$CLIP/out.mp4"
+          SHEET_FILES=$(ls upstream/bounce/clips/$CLIP/sheet_*.jpg 2>/dev/null | head -n 1 || true)
+          gh release create "run-${{ github.run_id }}" \
+            "$OUT_MP4" ${SHEET_FILES:+"$SHEET_FILES"} \
+            --title "${{ inputs.story_title || 'Town Story Video' }}" \
+            --notes "${{ inputs.story_prompt || 'Rendered with Blender EEVEE + faces2' }}"

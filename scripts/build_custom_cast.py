@@ -26,6 +26,17 @@ CHARACTERS = [
     ("police_c", 75973767, "shirt_tie", "slacks", "#E0AC86", "#23497D", "#1A2942"),
 ]
 
+extra_raw = os.environ.get("EXTRA_ROBLOX_CAST", "").strip()
+if extra_raw:
+    try:
+        for item in json.loads(extra_raw):
+            cname = str(item.get("name", "")).strip()
+            aid = int(item.get("asset_id", 0))
+            if cname and aid > 0 and all(c[0] != cname for c in CHARACTERS):
+                CHARACTERS.append((cname, aid, "hoodie", "jeans", "#F5CDB0", "#2E5FA8", "#232B3A"))
+    except Exception as e:
+        print("Skipping invalid EXTRA_ROBLOX_CAST:", e)
+
 ATTACH = {
     "HatAttachment": ("Head", (0, 0.6, 0)),
     "HairAttachment": ("Head", (0, 0.6, 0)),
