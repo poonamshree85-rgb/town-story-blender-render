@@ -39,11 +39,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            scripts/patch_overhead_tags.py
-
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
 
