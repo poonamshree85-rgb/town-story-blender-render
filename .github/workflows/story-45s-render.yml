@@ -39,6 +39,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/patch_overhead_tags.py
+
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
 
@@ -110,6 +115,11 @@ jobs:
       matrix:
         seg: ${{ fromJson(needs.prepare.outputs.seg_matrix) }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/patch_overhead_tags.py
+
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
 
@@ -162,6 +172,7 @@ jobs:
         run: |
           CLIP="${{ needs.prepare.outputs.clip_name }}"
           cp -r prepared/upstream/* upstream/
+          python scripts/patch_overhead_tags.py
           export BLENDER="$HOME/blender/blender"
           cd upstream
           SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 540x960 --samples 6 --sheet-only --out "bounce/clips/$CLIP/segs/${{ matrix.seg }}"
@@ -177,6 +188,11 @@ jobs:
     needs: [prepare, render-seg]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/patch_overhead_tags.py
+
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
 

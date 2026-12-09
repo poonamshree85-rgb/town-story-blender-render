@@ -228,6 +228,11 @@ def main():
         plan = sanitize_plan(plan)
         with open(os.path.join(dest, "plan.json"), "w", encoding="utf8") as f:
             json.dump(plan, f, indent=2)
+        tags = plan.get("tags") if isinstance(plan.get("tags"), dict) else {}
+        if tags:
+            with open(os.path.join(dest, "overhead_tags.json"), "w", encoding="utf8") as f:
+                json.dump(tags, f, indent=2)
+            print("Saved overhead_tags.json:", tags)
         script_lines = [b["text"] for b in plan["beats"]]
         with open(os.path.join(dest, "script.txt"), "w", encoding="utf8") as f:
             f.write("\n".join(script_lines) + "\n")
