@@ -1,6 +1,7 @@
 """Prepare a dynamic AI-generated story or default sink_crush clip for town-story-engine."""
 import base64
 import json
+import math
 import os
 import shutil
 
@@ -104,6 +105,85 @@ def build_fallback_plan(prompt_text):
     }
 
 
+VALID_VERBS = {
+    "walk", "run", "scurry", "carry", "fall", "drop", "fall_back", "slide",
+    "backwards", "get_up", "help_up", "jump", "hop", "pose", "look", "nod",
+    "shock", "wave", "point", "face", "turn", "alive", "turkey", "unturkey",
+    "sink", "pop", "hold", "selfie", "photo", "loop", "sit", "stand", "lie",
+    "sleep", "eat", "rock_race", "ride", "give", "bug", "cure", "hug",
+    "high_five", "draw", "scoop", "fly", "land", "hide", "vanish", "show", "sfx",
+}
+VALID_POSES = {
+    "neutral", "rest", "point", "both_arms_up", "hands_on_head", "hands_on_face",
+    "shrug", "arms_crossed", "hold_forward", "scrub", "headscrub", "cover",
+    "hips", "facepalm", "think", "flex_r", "flex_l", "wave", "ta-da", "tada", "carry",
+}
+POSE_ALIASES = {"cheer": "both_arms_up", "arms_up": "both_arms_up", "hands_on_hips": "hips"}
+
+
+def finite_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def normalize_action(action, place):
+    """Repair required engine fields before any segment is sent to Blender."""
+    item = dict(action)
+    verb = str(item.get("do", "")).strip().lower()
+    if verb not in VALID_VERBS:
+        print(f"Skipped unsupported action: {verb!r}")
+        return None
+    item["do"] = verb
+    item["at"] = item.get("at") or "w0"
+    if verb == "sfx":
+        if not isinstance(item.get("name"), str) or not item["name"].strip():
+            print("Skipped sound action without a name")
+            return None
+        item.pop("who", None)
+        return item
+    who = str(item.get("who", "")).strip().lower()
+    if who not in place:
+        print(f"Skipped action for absent actor: {who!r}")
+        return None
+    item["who"] = who
+    if "face" in item and item["face"] not in VALID_FACES:
+        item["face"] = "happy"
+    if verb == "face":
+        item.setdefault("face", "happy")
+    if verb == "pose":
+        pose = item.get("pose")
+        if isinstance(pose, str):
+            pose = POSE_ALIASES.get(pose.strip().lower(), pose.strip().lower())
+            if pose not in VALID_POSES:
+                pose = "shrug"
+        elif isinstance(pose, dict):
+            # Joint overrides must contain finite numeric values (paired arms use two).
+            pose = {k: v for k, v in pose.items() if
+                    (finite_number(v) or isinstance(v, (list, tuple)) and len(v) == 2
+                     and all(finite_number(n) for n in v)) and
+                    k.split(".")[0] in {"arms", "larm", "rarm", "head", "torso", "lleg", "rleg"}}
+            pose = pose or "shrug"
+        else:
+            pose = "shrug"
+        if item.get("pose") != pose:
+            print(f"Repaired pose for {who} at {item['at']}: {pose}")
+        item["pose"] = pose
+    if verb in {"walk", "run", "scurry", "carry", "ride", "rock_race"}:
+        to = item.get("to")
+        if not isinstance(to, (list, tuple)) or len(to) < 2 or not all(finite_number(n) for n in to[:2]):
+            item["to"] = [place[who][0] + 3.0, place[who][1]]
+            print(f"Repaired movement destination for {who}")
+        else:
+            item["to"] = list(to[:2])
+    target_field = "target" if verb in {"help_up", "scoop"} else "to" if verb in {"give", "hug", "high_five"} else None
+    if target_field:
+        target = str(item.get(target_field, "")).strip().lower()
+        if target not in place or target == who:
+            print(f"Skipped {verb} with absent partner: {target!r}")
+            return None
+        item[target_field] = target
+    return item
+
+
 def sanitize_plan(plan):
     avail = available_avatars()
     raw_cast = plan.get("cast") if isinstance(plan.get("cast"), dict) else {}
@@ -163,19 +243,9 @@ def sanitize_plan(plan):
         for act in raw_do:
             if not isinstance(act, dict):
                 continue
-            who = str(act.get("who", "")).strip().lower()
-            if who not in place:
-                continue
-            verb = str(act.get("do", "")).strip()
-            if not verb:
-                continue
-            item = dict(act)
-            item["who"] = who
-            if "face" in item and item["face"] not in VALID_FACES:
-                item["face"] = "happy"
-            if not item.get("at"):
-                item["at"] = "w0"
-            clean_do.append(item)
+            item = normalize_action(act, place)
+            if item is not None:
+                clean_do.append(item)
 
         beat_out = {
             "text": txt,
@@ -209,7 +279,9 @@ def main():
         clip_name = "sink_crush"
         dest = os.path.join(CLIPS_DIR, clip_name)
         shutil.copytree(os.path.join("projects", "sink_crush"), dest, dirs_exist_ok=True)
-        plan = json.load(open(os.path.join(dest, "plan.json"), encoding="utf8"))
+        plan = sanitize_plan(json.load(open(os.path.join(dest, "plan.json"), encoding="utf8")))
+        with open(os.path.join(dest, "plan.json"), "w", encoding="utf8") as f:
+            json.dump(plan, f, indent=2)
         num_segs = len(plan.get("beats", []))
         target_secs = 45
     else:

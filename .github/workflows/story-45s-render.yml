@@ -114,6 +114,12 @@ jobs:
           python make_video.py voice "$CLIP" --target "$TARGET"
           (python make_video.py check "$CLIP" | tee ../check_report.txt) || true
 
+      - name: Test animation action validation
+        run: python -m unittest discover -s tests -p 'test_prepare_dynamic_story.py' -v
+
+      - name: Preflight every scene with the real animation engine
+        run: python scripts/validate_story_clip.py "upstream/bounce/clips/${{ steps.dyn.outputs.clip_name }}"
+
       - uses: actions/upload-artifact@v4
         with:
           name: prepared-story-clip
