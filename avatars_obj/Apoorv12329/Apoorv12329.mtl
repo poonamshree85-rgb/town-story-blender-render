@@ -1,0 +1,81 @@
+newmtl Player2Mtl
+Material Color
+Ka 1 0.8 0.6
+Kd 1 0.8 0.6
+Ks 0.0627451 0.0501961 0.0376471 
+
+d 1
+
+Ns 0
+
+map_Ka Apoorv123296Tex.png
+map_Kd Apoorv123296Tex.png
+map_d Apoorv123296Tex.png
+
+newmtl Player1Mtl
+Material Color
+Ka 0.0666667 0.0666667 0.0666667
+Kd 0.0666667 0.0666667 0.0666667
+Ks 0.00418301 0.00418301 0.00418301 
+
+d 1
+
+Ns 0
+
+map_Ka Apoorv123296Tex.png
+map_Kd Apoorv123296Tex.png
+map_d Apoorv123296Tex.png
+
+newmtl Handle3Mtl
+Material Color
+Ka 0.639216 0.635294 0.647059
+Kd 0.639216 0.635294 0.647059
+Ke 1 1 1
+Ks 0.055148 0.0548097 0.0558247 
+
+d 1
+
+Ns 255
+
+map_Ka Apoorv123292Tex.png
+map_Kd Apoorv123292Tex.png
+map_d Apoorv123292Tex.png
+
+map_Bump Apoorv123294Tex.png
+
+map_Ns Apoorv123293Tex.png
+
+map_Ke Apoorv123291Tex.png
+
+rbx_doublesided 1
+
+rbx_alphamode transparent
+
+newmtl Handle2Mtl
+Material Color
+Ka 0.639216 0.635294 0.647059
+Kd 0.639216 0.635294 0.647059
+Ks 0.0401077 0.0398616 0.0405998 
+
+d 1
+
+Ns 0
+
+map_Ka Apoorv123295Tex.png
+map_Kd Apoorv123295Tex.png
+map_d Apoorv123295Tex.png
+
+newmtl Handle1Mtl
+Material Color
+Ka 0.639216 0.635294 0.647059
+Kd 0.639216 0.635294 0.647059
+Ks 0.0401077 0.0398616 0.0405998 
+
+d 1
+
+Ns 0
+
+map_Ka Apoorv123297Tex.png
+map_Kd Apoorv123297Tex.png
+map_d Apoorv123297Tex.png
+

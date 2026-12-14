@@ -98,6 +98,7 @@ jobs:
           EXTRA_ROBLOX_CAST: ${{ inputs.custom_cast_json || '' }}
         run: |
           python scripts/build_custom_cast.py
+          python scripts/import_apoorv_obj.py
           python scripts/apply_faces2.py
           python scripts/make_anime_faces.py
 
