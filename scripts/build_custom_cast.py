@@ -213,3 +213,80 @@ for name, aid, top_style, bot_style, default_skin, def_shirt, def_pants in CHARA
     with open(os.path.join(out_dir, "avatar.json"), "w") as f:
         json.dump(dict(name=name, rig="R6", height=1.0, parts=parts, accessories=accessories), f)
     print(f"  saved {out_dir}")
+
+
+# Also build apoorv_c from Roblox user Apoorv12329 (8498195867) currently-wearing assets
+try:
+    import urllib.request
+    cw = json.loads(urllib.request.urlopen("https://avatar.roblox.com/v1/users/8498195867/currently-wearing", timeout=10).read())
+    ap_ids = cw.get("assetIds", [])
+    print(f"Building apoorv_c from Apoorv12329 ({len(ap_ids)} assets)...")
+    ap_dir = os.path.join(ROOT, "assets", "avatars_classic", "apoorv_c")
+    os.makedirs(ap_dir, exist_ok=True)
+    ap_skin, ap_shirt, ap_pants = "#F5CDB0", "#22252E", "#1A1D24"
+    ap_accs = []
+    a_idx = 0
+    for aid in ap_ids:
+        try:
+            raw = fetch.fetch(aid)
+            if fetch.kind(raw) in ("png", "jpg"):
+                continue
+            nodes = rbxm.load(raw)
+            if not nodes:
+                continue
+            node = nodes[0]
+            if node.class_name == "Shirt" and "ShirtTemplate" in node.props:
+                ap_shirt = sample_color(node.props["ShirtTemplate"], ap_shirt)
+            elif node.class_name == "Pants" and "PantsTemplate" in node.props:
+                ap_pants = sample_color(node.props["PantsTemplate"], ap_pants)
+            elif node.class_name in ("Accessory", "Hat"):
+                handle = node.find(name="Handle")
+                if not handle:
+                    continue
+                att = next((c for c in handle.children if c.class_name == "Attachment" and c.name in ATTACH), None)
+                if att:
+                    part, anchor = ATTACH[att.name]
+                    apos, arot = att.props.get("CFrame", ((0, 0, 0), rbxm.IDENT))
+                elif node.class_name == "Hat":
+                    part, anchor = "Head", (0, 0.6, 0)
+                    apos, arot = node.props.get("AttachmentPoint", ((0, 0, 0), rbxm.IDENT))
+                else:
+                    continue
+                sm = handle.find("SpecialMesh")
+                if sm is not None:
+                    mesh_ref, tex_ref = sm.props["MeshId"], sm.props.get("TextureId")
+                    scale, offset = sm.props.get("Scale", (1, 1, 1)), sm.props.get("Offset", (0, 0, 0))
+                    tint = sm.props.get("VertexColor", (1, 1, 1))
+                else:
+                    mesh_ref, tex_ref = handle.props["MeshId"], handle.props.get("TextureID")
+                    size, init = handle.props.get("size") or handle.props.get("Size"), handle.props.get("InitialSize")
+                    scale = tuple(s / i for s, i in zip(size, init)) if size and init else (1, 1, 1)
+                    offset, tint = (0, 0, 0), (1, 1, 1)
+                m = parse_mesh(fetch.fetch(mesh_ref))
+                Rinv = np.array(arot).reshape(3, 3).T
+                shift = np.array(anchor) - Rinv @ np.array(apos)
+                V = np.array(m["verts"], dtype=np.float64) * np.array(scale) + np.array(offset)
+                N = np.array(m["normals"], dtype=np.float64)
+                V = V @ Rinv.T + shift
+                N = N @ Rinv.T
+                tex = None
+                if tex_ref:
+                    tex = f"acc_{a_idx}.png"
+                    Image.open(io.BytesIO(fetch.fetch(tex_ref))).convert("RGBA").save(os.path.join(ap_dir, tex))
+                    a_idx += 1
+                ap_accs.append(dict(
+                    id=aid, name=node.name, part=part, texture=tex, tint=list(tint),
+                    verts=np.round(V, 5).tolist(), normals=np.round(N, 4).tolist(),
+                    uvs=np.round(np.array(m["uvs"]), 5).tolist(), faces=[list(f) for f in m["faces"]],
+                ))
+        except Exception as e:
+            print(f"  skip apoorv asset {aid}: {e}")
+    paint_body(ap_skin, "hoodie", ap_shirt, "jeans", ap_pants, os.path.join(ap_dir, "body.png"))
+    shutil.copy(os.path.join(KAI_DIR, "face.png"), os.path.join(ap_dir, "face.png"))
+    ap_parts = json.loads(json.dumps(kai["parts"]))
+    ap_parts["Head"]["color"] = hex_to_rgb01(ap_skin)
+    with open(os.path.join(ap_dir, "avatar.json"), "w") as f:
+        json.dump(dict(name="apoorv_c", rig="R6", height=1.0, parts=ap_parts, accessories=ap_accs), f)
+    print(f"  saved {ap_dir} with {len(ap_accs)} accessories")
+except Exception as e:
+    print("apoorv_c build skipped:", e)
