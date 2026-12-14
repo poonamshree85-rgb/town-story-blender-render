@@ -26,6 +26,10 @@ on:
         description: 'Optional JSON list of custom Roblox avatars'
         required: false
         default: ''
+      use_anime_faces:
+        description: 'Use sad anime face pack (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -87,6 +91,9 @@ jobs:
         run: |
           python scripts/build_custom_cast.py
           python scripts/apply_faces2.py
+          if [ "${{ inputs.use_anime_faces }}" = "true" ]; then
+            python scripts/make_anime_faces.py
+          fi
 
       - name: Prepare dynamic AI story & stage plan
         id: dyn
