@@ -99,6 +99,7 @@ jobs:
         run: |
           python scripts/build_custom_cast.py
           python scripts/apply_faces2.py
+          python scripts/make_anime_faces.py
 
       - name: Bake scene and render frame 18 (after timed face swap) with Blender EEVEE
         env:
