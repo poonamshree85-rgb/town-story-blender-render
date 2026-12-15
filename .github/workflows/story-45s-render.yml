@@ -90,6 +90,7 @@ jobs:
           EXTRA_ROBLOX_CAST: ${{ inputs.custom_cast_json || '' }}
         run: |
           python scripts/build_custom_cast.py
+          python scripts/build_tsumazi_cast.py
           python scripts/apply_faces2.py
           if [ "${{ inputs.use_anime_faces }}" = "true" ]; then
             python scripts/make_anime_faces.py
