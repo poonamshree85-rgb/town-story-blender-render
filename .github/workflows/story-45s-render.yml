@@ -150,6 +150,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts/patch_overhead_tags.py
+            scripts/patch_sakura_park.py
 
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
@@ -204,6 +205,7 @@ jobs:
           CLIP="${{ needs.prepare.outputs.clip_name }}"
           cp -r prepared/upstream/* upstream/
           python scripts/patch_overhead_tags.py
+          python scripts/patch_sakura_park.py
           export BLENDER="$HOME/blender/blender"
           cd upstream
           SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 540x960 --samples 6 --sheet-only --out "bounce/clips/$CLIP/segs/${{ matrix.seg }}"
@@ -223,6 +225,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts/patch_overhead_tags.py
+            scripts/patch_sakura_park.py
 
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
