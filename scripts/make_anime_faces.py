@@ -106,4 +106,12 @@ MAPPING = {
 
 for fname, st in MAPPING.items():
     draw_anime_face(os.path.join(OUT_DIR, fname), st)
-print(f"Generated {len(MAPPING)} large sharp anime faces in {OUT_DIR}")
+
+# Also overwrite base face.png on sakura_c, hiro_c, and remy so eyes show from frame 1
+AV_ROOT = os.path.join("upstream", "assets", "avatars_classic")
+for av_name, st in (("sakura_c", "sad_heart"), ("hiro_c", "tired_dark"), ("remy", "tired_dark")):
+    av_dir = os.path.join(AV_ROOT, av_name)
+    if os.path.isdir(av_dir):
+        draw_anime_face(os.path.join(av_dir, "face.png"), st)
+
+print(f"Generated {len(MAPPING)} large sharp anime faces in {OUT_DIR} + base avatar faces")
