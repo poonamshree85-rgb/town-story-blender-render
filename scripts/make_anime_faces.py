@@ -8,8 +8,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 def draw_anime_face(path, style="sad_heart"):
     W, H = 1024, 1024
-    # 2x supersampled canvas for smooth anti-aliased anime eyes
-    img = Image.new("RGBA", (W * 2, H * 2), (0, 0, 0, 0))
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
     # Only add blush on happy/blush/love styles
@@ -86,7 +85,6 @@ def draw_anime_face(path, style="sad_heart"):
             d.arc([cx - 105, 410, cx + 105, 520], 190, 350, fill=(18, 14, 22, 255), width=24)
         d.arc([460, 625, 564, 690], 15, 165, fill=(28, 20, 25, 255), width=14)
 
-    img = img.resize((W, H), Image.LANCZOS)
     img.save(path)
 
 
