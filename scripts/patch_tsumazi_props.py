@@ -31,31 +31,23 @@ def _add_story_props():
         o.data.materials.append(mat)
         return o
 
-    # Detect if any actor is lying (hospital bed) or alone in park (piano)
-    actors_f1 = frames[0].get("actors", {}) if frames else {}
-    has_sakura = "sakura" in actors_f1
-    has_hiro = "hiro" in actors_f1
-    has_mom = "mom" in actors_f1
-
-    # Hospital Bed when Sakura & Hiro are in school_hall (hospital beat)
-    if SET_NAME == "school_hall" and has_sakura and has_hiro:
+    # Hospital Bed on school_hall (hospital beat, seg 3+) and Piano on final beat
+    seg_idx = int(os.environ.get("SEG", "-1"))
+    if SET_NAME == "school_hall":
         m_frame = make_mat("HospFrame", (0.78, 0.80, 0.84))
         m_sheet = make_mat("HospSheet", (0.95, 0.96, 0.98))
         m_blanket = make_mat("HospBlanket", (0.45, 0.65, 0.85))
-        spos = actors_f1["sakura"].get("pos") or [-2.5, 0.0, 0.0]
-        bx, by = float(spos[0]), float(spos[1])
+        bx, by = -2.5, 0.0
         add_box("hosp_bed_frame", (bx, by, 0.55), (2.4, 4.4, 0.45), m_frame)
         add_box("hosp_mattress", (bx, by, 0.95), (2.2, 4.2, 0.35), m_sheet)
         add_box("hosp_pillow", (bx, by - 1.5, 1.25), (1.6, 0.8, 0.25), m_sheet)
         add_box("hosp_blanket", (bx, by + 0.5, 1.15), (2.25, 2.6, 0.15), m_blanket)
 
-    # 3D Piano + Bench when Hiro is alone in park (final beat)
-    if SET_NAME == "park" and has_hiro and not has_sakura and not has_mom:
+    if SET_NAME == "park" and seg_idx >= 5:
         m_piano = make_mat("PianoBlack", (0.04, 0.04, 0.05))
         m_keys_w = make_mat("PianoWhite", (0.96, 0.96, 0.96))
         m_keys_b = make_mat("PianoSharp", (0.02, 0.02, 0.02))
-        hpos = actors_f1["hiro"].get("pos") or [0.0, 0.0, 0.0]
-        px, py = float(hpos[0]), float(hpos[1]) + 1.9
+        px, py = 0.0, 1.9
         add_box("piano_body", (px, py, 1.4), (3.6, 1.4, 2.2), m_piano)
         add_box("piano_keys", (px, py - 0.85, 1.35), (3.2, 0.55, 0.14), m_keys_w)
         for kx in (-1.2, -0.8, -0.3, 0.1, 0.5, 1.0):
