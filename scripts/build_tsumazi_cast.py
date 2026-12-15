@@ -133,8 +133,8 @@ def paint_custom_uv(mode, out_path):
                         col[collar_stripe] = white
                         bow = (py > 0.14) & (py < 0.36) & (np.abs(px) < 0.26)
                         col[bow] = red
-                    elif nrm[2] > 0.5 and py > 0.42:  # sailor back flap
-                        flap = (np.abs(px) < 0.72) & (np.abs(py - 0.48) < 0.04)
+                    elif nrm[2] > 0.5:  # sailor back flap
+                        flap = (py > 0.42) & (np.abs(px) < 0.72) & (np.abs(py - 0.48) < 0.04)
                         col[flap] = white
                 elif p_key in ("Left Arm", "Right Arm"):
                     sleeve = py > -0.25
