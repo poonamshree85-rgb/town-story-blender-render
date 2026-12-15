@@ -11,9 +11,10 @@ def draw_anime_face(path, style="sad_heart"):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    # Soft pink anime blush cheeks
-    for cx in (290, 734):
-        d.ellipse([cx - 85, 560, cx + 85, 635], fill=(255, 130, 165, 135))
+    # Only add blush on happy/blush styles, not every sad/tired face
+    if style in ("happy_closed", "blush_heart"):
+        for cx in (290, 734):
+            d.ellipse([cx - 80, 565, cx + 80, 630], fill=(255, 135, 170, 110))
 
     if style == "sad_heart":
         # Pink heart anime eyes + sad brows + small pout

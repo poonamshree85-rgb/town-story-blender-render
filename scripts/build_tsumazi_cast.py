@@ -203,30 +203,46 @@ def build_tsumazi_avatar(name, mode):
     os.makedirs(out_dir, exist_ok=True)
     paint_custom_uv(mode, os.path.join(out_dir, "body.png"))
 
-    # Copy kip_c hair mesh & texture if available
+    # Copy girl hair from lily/mia for sakura_c (tinted jet black), or kip_c hair for hiro_c
     accs = []
-    kip_json = os.path.join(KIP_DIR, "avatar.json")
-    if os.path.exists(kip_json):
-        kav = json.load(open(kip_json))
-        for a in kav.get("accessories", []):
-            a2 = dict(a)
-            if a2.get("texture") and os.path.exists(os.path.join(KIP_DIR, a2["texture"])):
-                tex_src = os.path.join(KIP_DIR, a2["texture"])
-                tex_dst = f"hair_{a2['texture']}"
-                Image.open(tex_src).convert("RGBA").save(os.path.join(out_dir, tex_dst))
-                a2["texture"] = tex_dst
-            accs.append(a2)
+    if mode == "sakura":
+        girl_src = os.path.join(ROOT, "assets", "avatars_classic", "lily")
+        if not os.path.exists(os.path.join(girl_src, "avatar.json")):
+            girl_src = os.path.join(ROOT, "assets", "avatars_classic", "mia")
+        if os.path.exists(os.path.join(girl_src, "avatar.json")):
+            gav = json.load(open(os.path.join(girl_src, "avatar.json")))
+            for a in gav.get("accessories", []):
+                a2 = dict(a)
+                a2["tint"] = [0.12, 0.12, 0.15]
+                if a2.get("texture") and os.path.exists(os.path.join(girl_src, a2["texture"])):
+                    tex_dst = f"ghair_{a2['texture']}"
+                    im = Image.open(os.path.join(girl_src, a2["texture"])).convert("RGBA")
+                    arr = np.asarray(im).copy()
+                    arr[:, :, :3] = (arr[:, :, :3].astype(np.float32) * 0.14).astype(np.uint8)
+                    Image.fromarray(arr, "RGBA").save(os.path.join(out_dir, tex_dst))
+                    a2["texture"] = tex_dst
+                accs.append(a2)
+    else:
+        kip_json = os.path.join(KIP_DIR, "avatar.json")
+        if os.path.exists(kip_json):
+            kav = json.load(open(kip_json))
+            for a in kav.get("accessories", []):
+                a2 = dict(a)
+                if a2.get("texture") and os.path.exists(os.path.join(KIP_DIR, a2["texture"])):
+                    tex_src = os.path.join(KIP_DIR, a2["texture"])
+                    tex_dst = f"hair_{a2['texture']}"
+                    Image.open(tex_src).convert("RGBA").save(os.path.join(out_dir, tex_dst))
+                    a2["texture"] = tex_dst
+                accs.append(a2)
 
     if mode == "sakura":
         accs.append(make_beanie_mesh(out_dir))
     else:
         accs.append(make_cat_ears_mesh(out_dir))
 
-    # Draw matching @tsumazi base face
+    # Draw matching @tsumazi base face (no constant blush)
     face_img = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
     d = ImageDraw.Draw(face_img)
-    for cx in (290, 734):
-        d.ellipse([cx - 85, 560, cx + 85, 635], fill=(255, 130, 165, 135))
     if mode == "sakura":
         for cx in (340, 684):
             d.ellipse([cx - 80, 360, cx + 80, 520], fill=(255, 255, 255, 255), outline=(20, 15, 25, 255), width=12)
