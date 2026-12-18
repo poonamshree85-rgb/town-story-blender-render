@@ -50,7 +50,24 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python scripts/render_100_places.py
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_100_places.py
+          python3 -c '
+          import glob, os
+          from PIL import Image, ImageDraw
+          tiles = sorted(glob.glob("place_tiles/*.png"))
+          tw, th, cols, rows = 192, 256, 10, 10
+          sheet = Image.new("RGB", (cols * tw, rows * th), (15, 15, 20))
+          draw = ImageDraw.Draw(sheet)
+          for i, p in enumerate(tiles[:100]):
+              im = Image.open(p).convert("RGB").resize((tw, th), Image.LANCZOS)
+              x, y = (i % cols) * tw, (i // cols) * th
+              sheet.paste(im, (x, y))
+              draw.rectangle([x, y, x + tw, y + 18], fill=(0, 0, 0))
+              name = os.path.basename(p).replace(".png", "").split("_", 1)[1]
+              draw.text((x + 4, y + 3), f"{i+1}. {name[:18]}", fill=(255, 225, 90))
+          sheet.save("all_100_places.png")
+          print("Saved all_100_places.png", len(tiles))
+          '
 
       - uses: actions/upload-artifact@v4
         with:
