@@ -52,6 +52,11 @@ jobs:
         run: |
           xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python scripts/render_100_places.py
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: all-100-places-png
+          path: all_100_places.png
+
       - name: Publish single all_100_places.png to Release
         env:
           GH_TOKEN: ${{ github.token }}
