@@ -1,0 +1,59 @@
+name: Render All 100 Places in One PNG
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render-100-places:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Cache Blender installation
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+
+      - name: Install Blender (if cache miss)
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          URL=$(curl -sL https://download.blender.org/release/Blender5.0/ | grep -oE 'blender-5\.0\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1 || true)
+          if [ -n "$URL" ]; then
+            FULL_URL="https://download.blender.org/release/Blender5.0/$URL"
+          else
+            URL=$(curl -sL https://download.blender.org/release/Blender4.5/ | grep -oE 'blender-4\.5\.[0-9]+-linux-x64\.tar\.xz' | sort -V | tail -n 1)
+            FULL_URL="https://download.blender.org/release/Blender4.5/$URL"
+          fi
+          curl -L "$FULL_URL" -o blender.tar.xz
+          mkdir -p ~/blender
+          tar -xf blender.tar.xz --strip-components=1 -C ~/blender
+          rm -f blender.tar.xz
+
+      - name: Render all 100 places into one PNG
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python scripts/render_100_places.py
+
+      - name: Publish single all_100_places.png to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "places100-${{ github.run_id }}"             --repo "${{ github.repository }}"             all_100_places.png             --title "All 100 Places (1 PNG)"             --notes "10x10 grid of 100 procedural 3D places"
