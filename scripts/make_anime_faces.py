@@ -1,4 +1,4 @@
-"""Generate large, sharp-winged @tsumazi-style anime face decals (1024x1024 RGBA)."""
+"""Generate v4-style crisp anime face decals (1024x1024 RGBA) matching MINA/THEO sneak peek."""
 import os
 from PIL import Image, ImageDraw
 
@@ -6,110 +6,120 @@ OUT_DIR = os.path.join("upstream", "assets", "generated", "faces")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 
-def draw_anime_face(path, style="sad_heart"):
+def draw_v4_face(path, style="neutral"):
     W, H = 1024, 1024
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    # Only add blush on happy/blush/love styles
-    if style in ("happy_closed", "blush_heart"):
-        for cx in (270, 754):
-            d.ellipse([cx - 95, 585, cx + 95, 650], fill=(255, 130, 165, 115))
+    # Angry red face tint
+    if style == "angry":
+        d.rectangle([0, 0, W, H], fill=(235, 75, 75, 110))
 
-    if style in ("sad_heart", "blush_heart"):
-        for side, cx in ((-1, 300), (1, 724)):
-            # Large sclera
-            d.polygon([
-                (cx - 125, 410), (cx - 60, 360), (cx + 60, 360),
-                (cx + 125, 410), (cx + 100, 540), (cx - 100, 540)
-            ], fill=(252, 250, 255, 255))
-            # Multi-tone pink iris
-            d.ellipse([cx - 74, 375, cx + 74, 530], fill=(225, 65, 155, 255))
-            d.ellipse([cx - 56, 395, cx + 56, 515], fill=(165, 25, 105, 255))
-            d.ellipse([cx - 28, 425, cx + 28, 480], fill=(45, 8, 35, 255))
-            # White heart + specular highlights
-            d.ellipse([cx - 45, 392, cx - 10, 428], fill=(255, 255, 255, 245))
-            d.ellipse([cx + 18, 478, cx + 42, 502], fill=(255, 210, 235, 230))
-            # Thick sharp-winged anime upper lash
-            d.polygon([
-                (cx - 135, 405), (cx - 55, 345), (cx + 65, 345),
-                (cx + 140, 405), (cx + 125, 430), (cx + 55, 375),
-                (cx - 55, 375), (cx - 125, 425)
-            ], fill=(16, 14, 22, 255))
-            # Lower lash corner
-            d.line([(cx - 95, 540), (cx + 95, 540)], fill=(25, 20, 30, 255), width=10)
-        # Sad slanted anime brows
-        d.line([(185, 325), (395, 275)], fill=(22, 18, 28, 255), width=18)
-        d.line([(629, 275), (839, 325)], fill=(22, 18, 28, 255), width=18)
-        d.arc([470, 665, 554, 715], 195, 345, fill=(28, 20, 25, 255), width=14)
+    # Cheek blush on happy, love, blushing, shy
+    if style in ("happy", "love", "blushing"):
+        for cx in (260, 764):
+            d.ellipse([cx - 85, 575, cx + 85, 635], fill=(255, 125, 155, 130))
+            if style == "blushing":
+                for dx in (-35, 0, 35):
+                    d.line([(cx + dx - 10, 615), (cx + dx + 10, 590)], fill=(235, 75, 105, 190), width=8)
 
-    elif style == "tired_dark":
-        for side, cx in ((-1, 300), (1, 724)):
-            # Half-lidded cool anime eye
-            d.polygon([
-                (cx - 120, 420), (cx + 120, 420),
-                (cx + 98, 525), (cx - 98, 525)
-            ], fill=(250, 250, 254, 255))
-            d.ellipse([cx - 64, 415, cx + 64, 520], fill=(32, 34, 44, 255))
-            d.ellipse([cx - 30, 440, cx + 30, 495], fill=(10, 10, 15, 255))
-            d.ellipse([cx - 42, 424, cx - 14, 452], fill=(255, 255, 255, 235))
-            # Heavy upper lid line
-            d.polygon([
-                (cx - 135, 405), (cx + 135, 405),
-                (cx + 125, 442), (cx - 125, 442)
-            ], fill=(15, 15, 20, 255))
-            d.line([(cx - 95, 526), (cx + 95, 526)], fill=(22, 22, 28, 255), width=10)
-        d.line([(190, 360), (410, 345)], fill=(20, 20, 25, 255), width=16)
-        d.line([(614, 345), (834, 360)], fill=(20, 20, 25, 255), width=16)
-        d.line([(465, 675), (559, 670)], fill=(25, 20, 25, 255), width=14)
+    if style == "happy":
+        for cx in (310, 714):
+            d.arc([cx - 95, 415, cx + 95, 515], 190, 350, fill=(22, 18, 28, 255), width=22)
+        d.arc([455, 615, 569, 680], 15, 165, fill=(25, 18, 24, 255), width=14)
 
-    elif style == "cry":
-        for cx in (300, 724):
-            d.polygon([
-                (cx - 120, 415), (cx + 120, 415),
-                (cx + 95, 535), (cx - 95, 535)
-            ], fill=(250, 252, 255, 255))
-            d.ellipse([cx - 66, 405, cx + 66, 525], fill=(115, 165, 245, 255))
-            d.ellipse([cx - 42, 420, cx - 10, 452], fill=(255, 255, 255, 245))
-            d.ellipse([cx - 32, 535, cx + 22, 635], fill=(130, 210, 255, 220))
-            d.polygon([
-                (cx - 130, 405), (cx + 130, 405),
-                (cx + 120, 435), (cx - 120, 435)
-            ], fill=(18, 16, 24, 255))
-        d.line([(185, 330), (395, 275)], fill=(22, 18, 28, 255), width=18)
-        d.line([(629, 275), (839, 330)], fill=(22, 18, 28, 255), width=18)
-        d.arc([460, 665, 564, 725], 190, 350, fill=(28, 20, 25, 255), width=14)
+    elif style == "laugh":
+        # > < eyes + wide toothy grin
+        d.line([(230, 415), (370, 465), (230, 515)], fill=(22, 18, 28, 255), width=20)
+        d.line([(794, 415), (654, 465), (794, 515)], fill=(22, 18, 28, 255), width=20)
+        d.rounded_rectangle([415, 615, 609, 695], radius=28, fill=(255, 255, 255, 255), outline=(25, 18, 24, 255), width=12)
+        d.line([(425, 655), (599, 655)], fill=(180, 180, 195, 255), width=6)
 
-    else:  # happy_closed
-        for cx in (300, 724):
-            d.arc([cx - 105, 410, cx + 105, 520], 190, 350, fill=(18, 14, 22, 255), width=24)
-        d.arc([460, 625, 564, 690], 15, 165, fill=(28, 20, 25, 255), width=14)
+    elif style == "dizzy":
+        for cx in (310, 714):
+            d.ellipse([cx - 95, 385, cx + 95, 555], fill=(252, 252, 255, 255), outline=(20, 18, 26, 255), width=12)
+            for r in (65, 40, 18):
+                d.arc([cx - r, 470 - r, cx + r, 470 + r], 0, 300, fill=(28, 24, 36, 255), width=10)
+        d.line([(435, 665), (475, 645), (512, 665), (549, 645), (589, 665)], fill=(25, 18, 24, 255), width=12)
+
+    elif style == "shock":
+        for cx in (310, 714):
+            d.ellipse([cx - 105, 370, cx + 105, 555], fill=(255, 255, 255, 255), outline=(18, 16, 24, 255), width=14)
+            d.ellipse([cx - 58, 405, cx + 58, 520], fill=(125, 85, 215, 255))
+            d.ellipse([cx - 26, 435, cx + 26, 490], fill=(25, 15, 50, 255))
+            d.ellipse([cx - 38, 412, cx - 10, 442], fill=(255, 255, 255, 245))
+        d.line([(215, 330), (395, 310)], fill=(22, 18, 28, 255), width=16)
+        d.line([(629, 310), (809, 330)], fill=(22, 18, 28, 255), width=16)
+        d.rounded_rectangle([465, 635, 559, 695], radius=24, fill=(235, 110, 120, 255), outline=(25, 18, 24, 255), width=12)
+
+    elif style in ("cry", "sad"):
+        for cx in (310, 714):
+            d.rounded_rectangle([cx - 100, 395, cx + 100, 540], radius=55, fill=(252, 252, 255, 255), outline=(18, 16, 24, 255), width=14)
+            d.ellipse([cx - 64, 415, cx + 64, 535], fill=(105, 155, 240, 255))
+            d.ellipse([cx - 28, 445, cx + 28, 505], fill=(25, 45, 95, 255))
+            d.ellipse([cx - 42, 422, cx - 10, 455], fill=(255, 255, 255, 250))
+            if style == "cry":
+                d.rounded_rectangle([cx - 38, 530, cx + 38, 720], radius=18, fill=(140, 215, 255, 210))
+        d.line([(205, 365), (395, 325)], fill=(22, 18, 28, 255), width=18)
+        d.line([(629, 325), (819, 365)], fill=(22, 18, 28, 255), width=18)
+        d.arc([465, 655, 559, 705], 195, 345, fill=(28, 20, 25, 255), width=14)
+
+    elif style == "angry":
+        for cx in (310, 714):
+            d.rounded_rectangle([cx - 100, 405, cx + 100, 530], radius=45, fill=(252, 252, 255, 255), outline=(18, 16, 24, 255), width=14)
+            d.ellipse([cx - 56, 415, cx + 56, 525], fill=(195, 55, 130, 255))
+            d.ellipse([cx - 24, 445, cx + 24, 495], fill=(35, 10, 25, 255))
+            d.ellipse([cx - 36, 422, cx - 10, 448], fill=(255, 255, 255, 245))
+        d.line([(200, 320), (410, 395)], fill=(20, 12, 16, 255), width=22)
+        d.line([(824, 320), (614, 395)], fill=(20, 12, 16, 255), width=22)
+        d.rounded_rectangle([460, 645, 564, 700], radius=22, fill=(210, 75, 85, 255), outline=(25, 15, 20, 255), width=12)
+
+    elif style == "love":
+        # Sparkle eyes!
+        for cx in (310, 714):
+            d.rounded_rectangle([cx - 100, 390, cx + 100, 540], radius=55, fill=(252, 252, 255, 255), outline=(18, 16, 24, 255), width=14)
+            d.ellipse([cx - 64, 405, cx + 64, 530], fill=(140, 85, 225, 255))
+            d.polygon([(cx, 415), (cx + 16, 452), (cx + 50, 468), (cx + 16, 484), (cx, 520), (cx - 16, 484), (cx - 50, 468), (cx - 16, 452)], fill=(255, 255, 255, 250))
+        d.arc([455, 620, 569, 685], 15, 165, fill=(25, 18, 24, 255), width=14)
+
+    else:
+        # neutral, talk, worried, nervous, blushing
+        for cx in (310, 714):
+            d.rounded_rectangle([cx - 98, 395, cx + 98, 535], radius=52, fill=(252, 252, 255, 255), outline=(18, 16, 24, 255), width=14)
+            d.ellipse([cx - 58, 410, cx + 58, 525], fill=(85, 95, 135, 255))
+            d.ellipse([cx - 26, 440, cx + 26, 495], fill=(22, 22, 32, 255))
+            d.ellipse([cx - 38, 418, cx - 10, 446], fill=(255, 255, 255, 245))
+            d.polygon([(cx - 108, 398), (cx + 108, 398), (cx + 98, 424), (cx - 98, 424)], fill=(18, 16, 24, 255))
+        d.line([(215, 355), (400, 345)], fill=(22, 18, 28, 255), width=16)
+        d.line([(624, 345), (809, 355)], fill=(22, 18, 28, 255), width=16)
+        d.arc([465, 635, 559, 680], 15, 165, fill=(28, 20, 25, 255), width=12)
 
     img.save(path)
 
 
 MAPPING = {
-    "neutral.png": "tired_dark",
-    "sad.png": "sad_heart",
+    "neutral.png": "neutral",
+    "sad.png": "sad",
     "cry.png": "cry",
-    "worried.png": "sad_heart",
-    "nervous.png": "tired_dark",
-    "shock.png": "sad_heart",
-    "love.png": "blush_heart",
-    "blushing.png": "blush_heart",
-    "happy.png": "happy_closed",
-    "laugh.png": "happy_closed",
-    "talk.png": "tired_dark",
+    "worried.png": "sad",
+    "nervous.png": "neutral",
+    "shock.png": "shock",
+    "love.png": "love",
+    "blushing.png": "blushing",
+    "happy.png": "happy",
+    "laugh.png": "laugh",
+    "talk.png": "neutral",
+    "angry.png": "angry",
+    "dizzy.png": "dizzy",
 }
 
 for fname, st in MAPPING.items():
-    draw_anime_face(os.path.join(OUT_DIR, fname), st)
+    draw_v4_face(os.path.join(OUT_DIR, fname), st)
 
-# Also overwrite base face.png on sakura_c, hiro_c, and remy so eyes show from frame 1
 AV_ROOT = os.path.join("upstream", "assets", "avatars_classic")
-for av_name, st in (("sakura_c", "sad_heart"), ("hiro_c", "tired_dark"), ("remy", "tired_dark")):
+for av_name, st in (("sakura_c", "love"), ("hiro_c", "neutral"), ("remy", "neutral")):
     av_dir = os.path.join(AV_ROOT, av_name)
     if os.path.isdir(av_dir):
-        draw_anime_face(os.path.join(av_dir, "face.png"), st)
+        draw_v4_face(os.path.join(av_dir, "face.png"), st)
 
-print(f"Generated {len(MAPPING)} large sharp anime faces in {OUT_DIR} + base avatar faces")
+print(f"Generated {len(MAPPING)} v4-style anime faces in {OUT_DIR}")
