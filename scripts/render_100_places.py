@@ -3,7 +3,6 @@ import math
 import os
 import sys
 import bpy
-from PIL import Image, ImageDraw
 
 OUT_PNG = os.path.abspath("all_100_places.png")
 TILES_DIR = os.path.abspath("place_tiles")
@@ -164,20 +163,5 @@ for i, (pname, gcol, acol, ptype) in enumerate(PLACES):
     scene.render.filepath = tile_path
     bpy.ops.render.render(write_still=True)
 
-# Stitch all 100 tiles into ONE single PNG (10x10 grid = 1920x2560)
-cols, rows = 10, 10
-tw, th = 192, 256
-sheet = Image.new("RGB", (cols * tw, rows * th), (15, 15, 20))
-draw = ImageDraw.Draw(sheet)
 
-for i, (pname, _, _, _) in enumerate(PLACES):
-    tile_path = os.path.join(TILES_DIR, f"{i:03d}_{pname}.png")
-    im = Image.open(tile_path).convert("RGB").resize((tw, th), Image.LANCZOS)
-    x = (i % cols) * tw
-    y = (i // cols) * th
-    sheet.paste(im, (x, y))
-    draw.rectangle([x, y, x + tw, y + 18], fill=(0, 0, 0))
-    draw.text((x + 4, y + 3), f"{i+1}. {pname[:18]}", fill=(255, 225, 90))
-
-sheet.save(OUT_PNG)
-print("Saved single 100-place PNG:", OUT_PNG)
+print("Rendered 100 tiles to", TILES_DIR)
