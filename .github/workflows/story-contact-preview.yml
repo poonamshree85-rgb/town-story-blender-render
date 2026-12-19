@@ -105,7 +105,9 @@ jobs:
         env:
           PLAN_JSON_B64: ${{ inputs.plan_json_b64 || '' }}
           STORY_PROMPT: ${{ inputs.story_prompt || '' }}
-        run: python scripts/prepare_dynamic_story.py
+        run: |
+          python scripts/install_custom_setlib.py
+          python scripts/prepare_dynamic_story.py
 
       - name: Stage & voice clip
         run: |
@@ -129,6 +131,7 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
+          python scripts/install_custom_setlib.py
           python scripts/patch_overhead_tags.py
           python scripts/patch_sakura_park.py
           export CLIP_NAME="${{ steps.dyn.outputs.clip_name }}"
