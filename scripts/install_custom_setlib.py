@@ -78,17 +78,17 @@ def build(rng, lk):
 
     # Bold 3D MATCH DAY lettering on sign board (faces +y camera)
     K.text("MATCH DAY", (0, -8.85, 7.65), 1.55, "#ffd447",
-           rot=(math.radians(90), 0, 0), extrude=0.12, emit=0.6)
+           rot=(math.radians(90), 0, math.radians(180)), extrude=0.12, emit=0.6)
 
-    # Festive triangular pennant banners strung across the square (v4 Spring Fair vibe!)
+    # Festive triangular pennant banners strung ABOVE the MATCH DAY sign (pointing down!)
     flag_cols = [mat(f"ms_fl{i}", c, 0.5) for i, c in enumerate(("#ff4d6d", "#ffd23f", "#3ac6ff", "#a855f7", "#4ade80"))]
     BN = Batch("ms_banners")
-    for row_y, row_z in ((-1.0, 7.8), (-6.0, 9.6)):
+    for row_y, row_z in ((-2.5, 10.6), (-7.2, 11.4)):
         BN.box((0, row_y, row_z), (24.0, 0.06, 0.06), mat("ms_rope", "#3b3532", 0.7))
         for k in range(15):
             fx = -10.5 + k * 1.5
-            sag = 0.55 * (1.0 - (fx / 11.0) ** 2)
-            BN.cone((fx, row_y, row_z - sag - 0.55), 0.45, 0.04, 0.65, flag_cols[k % len(flag_cols)], 4)
+            sag = 0.5 * (1.0 - (fx / 11.0) ** 2)
+            BN.cone((fx, row_y, row_z - sag - 0.65), 0.04, 0.45, 0.65, flag_cols[k % len(flag_cols)], 4)
     BN.build()
 
     # Flower beds flanking front corners (v4 town square vibe)
@@ -197,8 +197,8 @@ def build(rng, lk):
         K.area_light((lx, -2.5, H - 0.6), (3.6, 1.2), 180.0, "#fff5e0", shadow=True)
 
     # 3D signage text (faces +y camera)
-    K.text("NAME OFFICE", (0, Y0 + 0.62, 7.6), 1.05, "#ffd447", rot=(math.radians(90), 0, 0), extrude=0.08, emit=0.4)
-    K.text("$50", (8.8, Y0 + 0.56, 7.55), 0.72, "#c82333", rot=(math.radians(90), 0, 0), extrude=0.04)
+    K.text("NAME OFFICE", (0, Y0 + 0.62, 7.6), 1.05, "#ffd447", rot=(math.radians(90), 0, math.radians(180)), extrude=0.08, emit=0.4)
+    K.text("$50", (8.8, Y0 + 0.56, 7.55), 0.72, "#c82333", rot=(math.radians(90), 0, math.radians(180)), extrude=0.04)
 
     # Mahogany Name Office counter behind the actors
     D = Batch("no_desk")
@@ -237,11 +237,11 @@ from sets import Batch, mat, emit_mat, plane, grass_mat, _noise_mat, lowpoly_pin
 
 
 def build(rng, lk):
-    # Shimmering lake water + grassy shore on +y
+    # Shimmering lake water + grassy shore further back behind camera (+y)
     plane("bs_water", -600, -600, 600, 600, -0.35, mat("bs_lake", "#2e9fe3", 0.08, spec=0.8))
     G = Batch("bs_shore")
-    G.box((0, 12, 0.0), (140, 22, 0.7), grass_mat("bs_grass"))
-    G.box((0, 2.2, -0.1), (140, 4.5, 0.5), _noise_mat("bs_sand", "#e7d4a5", "#d9c28e", scale=22.0, rough=0.9))
+    G.box((0, 22, 0.0), (140, 18, 0.7), grass_mat("bs_grass"))
+    G.box((0, 12.2, -0.1), (140, 4.5, 0.5), _noise_mat("bs_sand", "#e7d4a5", "#d9c28e", scale=22.0, rough=0.9))
     G.build()
 
     # Wooden fishing pier extending toward -y
@@ -267,9 +267,9 @@ def build(rng, lk):
     P.box((4.4, -4.5, 2.2), (0.12, 0.12, 4.2), mat("bs_rod", "#2b2d42", 0.4))
     P.build()
 
-    K.text("BAIT SHOP", (-6.5, -4.6, 4.75), 0.72, "#ffd447", rot=(math.radians(90), 0, 0), extrude=0.05)
-    K.place("park_bench", (3.0, -7.2, 0.3), yaw=0, occ=True)
-    K.place("lamp", (-1.5, -3.2, 0.3), yaw=0, scale=0.9, occ=True)
+    K.text("BAIT SHOP", (-6.5, -4.6, 4.75), 0.72, "#ffd447", rot=(math.radians(90), 0, math.radians(180)), extrude=0.05)
+    K.place("park_bench", (3.2, -7.2, 0.3), yaw=0, occ=True)
+    K.place("lamp", (-10.8, -3.2, 0.3), yaw=0, scale=0.9, occ=True)
 
     # Pine shoreline trees across the lake
     T = Batch("bs_trees")
@@ -290,3 +290,10 @@ for name, meta, code in (
     with open(os.path.join(SETLIB_DIR, f"{name}.py"), "w", encoding="utf8") as f:
         f.write(code)
     print(f"Installed setlib/{name}.py + {name}.json")
+
+pg_json = os.path.join(SETLIB_DIR, "playground.json")
+if os.path.exists(pg_json):
+    d = json.load(open(pg_json, encoding="utf8"))
+    d["look"] = "day"
+    json.dump(d, open(pg_json, "w", encoding="utf8"), indent=2)
+    print("Patched playground.json look -> day")
