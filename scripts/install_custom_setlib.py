@@ -23,13 +23,13 @@ from sets import Batch, mat, emit_mat, plane, grass_mat, concrete_mat, _noise_ma
 
 
 def build(rng, lk):
-    # Ground: lawn + warm stone plaza
-    plane("ms_lawn", -600, -600, 600, 600, 0.0, grass_mat("ms_grass"))
+    # Ground: lawn + warm stone plaza LOWERED to z=-0.90 so the raised stage top sits FLUSH at z=0.0!
+    plane("ms_lawn", -600, -600, 600, 600, -0.92, grass_mat("ms_grass"))
     plaza_mat = _noise_mat("ms_plaza", "#e7dfd0", "#d8cebc", scale=26.0, rough=0.82, speck="#b3a792", bump=0.10)
     P = Batch("ms_plaza")
-    P.box((0, -2, 0.04), (58, 44, 0.08), plaza_mat)
-    # Center walkway aisle leading to the stage
-    P.box((0, 12, 0.06), (10, 22, 0.08), _noise_mat("ms_walk", "#f0e7d6", "#dfd4bf", scale=20.0, rough=0.78))
+    P.box((0, -2, -0.90), (58, 44, 0.08), plaza_mat)
+    # Center walkway aisle leading to the stage steps
+    P.box((0, 12, -0.88), (10, 22, 0.08), _noise_mat("ms_walk", "#f0e7d6", "#dfd4bf", scale=20.0, rough=0.78))
     P.build()
 
     # Materials
@@ -42,48 +42,48 @@ def build(rng, lk):
     brick = _brick_mat("ms_brick", "#8e3a2d", "#702c22", "#d8cfc2", scale=1.2)
     stone = _noise_mat("ms_stone", "#b7b2a8", "#a19b90", scale=16.0, rough=0.85, bump=0.12)
 
-    # Raised wooden Match Day Stage behind origin (actors at y=0 stand in front or on the apron)
+    # Raised wooden Match Day Stage — TOP CARPET SITS AT z=0.0 right under actors at y=-2..+2!
     ST = Batch("ms_stage")
-    ST.box((0, -6.2, 0.45), (19.0, 9.5, 0.9), wood_d)      # main deck
-    ST.box((0, -6.2, 0.92), (17.6, 8.2, 0.08), carpet)     # crimson carpet
-    ST.box((0, -6.2, 0.94), (18.4, 8.9, 0.04), gold)       # gold trim rim
-    # Front steps onto stage
-    ST.box((0, -1.0, 0.22), (7.0, 1.4, 0.44), wood_l)
-    ST.box((0, -1.45, 0.46), (7.0, 1.0, 0.44), wood_l)
+    ST.box((0, -2.5, -0.48), (20.0, 11.2, 0.90), wood_d)   # main deck (-0.93 to -0.03)
+    ST.box((0, -2.5, -0.02), (18.4, 9.6, 0.04), carpet)    # crimson carpet top at z=0.00!
+    ST.box((0, -2.5, -0.03), (19.4, 10.6, 0.03), gold)     # gold trim rim
+    # Front steps descending from stage front (y=+3.1) down to plaza (-0.90)
+    ST.box((0, 3.6, -0.46), (7.2, 1.1, 0.44), wood_l)
+    ST.box((0, 4.4, -0.70), (7.2, 1.1, 0.44), wood_l)
     # Brick/column Town Hall backdrop wall behind stage
-    ST.box((0, -10.5, 5.8), (20.0, 1.2, 10.6), brick)
-    ST.box((0, -10.0, 11.4), (21.6, 2.2, 1.1), stone)      # cornice roof
-    for cx in (-8.4, -4.2, 4.2, 8.4):
-        ST.box((cx, -9.5, 5.5), (1.1, 1.1, 9.2), trim)     # classical pillars
-        ST.box((cx, -9.5, 1.1), (1.5, 1.5, 0.7), stone)
-        ST.box((cx, -9.5, 10.2), (1.5, 1.5, 0.6), stone)
+    ST.box((0, -7.8, 4.9), (21.0, 1.2, 10.6), brick)
+    ST.box((0, -7.3, 10.5), (22.6, 2.2, 1.1), stone)       # cornice roof
+    for cx in (-8.6, -4.3, 4.3, 8.6):
+        ST.box((cx, -6.8, 4.6), (1.1, 1.1, 9.2), trim)     # classical pillars
+        ST.box((cx, -6.8, 0.2), (1.5, 1.5, 0.7), stone)
+        ST.box((cx, -6.8, 9.3), (1.5, 1.5, 0.6), stone)
     # Stage side curtains
-    for sx in (-8.6, 8.6):
-        ST.box((sx, -6.5, 5.5), (1.4, 4.6, 9.0), carpet)
+    for sx in (-8.8, 8.8):
+        ST.box((sx, -3.5, 4.6), (1.4, 4.6, 9.2), carpet)
     # Big MATCH DAY sign board
-    ST.box((0, -9.2, 7.6), (11.6, 0.45, 2.6), navy)
-    ST.box((0, -9.1, 8.95), (12.0, 0.5, 0.25), gold)
-    ST.box((0, -9.1, 6.25), (12.0, 0.5, 0.25), gold)
-    # Podium + BIG GOLD NAME BOOK on stage right
-    ST.box((5.4, -3.4, 1.85), (1.9, 1.5, 1.9), wood_d)
-    ST.box((5.4, -3.4, 2.86), (2.2, 1.8, 0.2), wood_l)
-    ST.box((5.4, -3.3, 3.08), (1.4, 1.1, 0.26), gold)      # Big Name Book
-    ST.box((5.4, -3.3, 3.24), (1.28, 0.96, 0.08), trim)    # white pages
-    ST.box((4.4, -3.3, 3.12), (0.35, 0.35, 0.38), mat("ms_stamp", "#d62828", 0.35))
-    # Giant spelling letter cards on left easel
-    ST.box((-5.8, -4.4, 2.1), (3.4, 0.3, 2.4), wood_d)
+    ST.box((0, -6.5, 6.7), (11.6, 0.45, 2.6), navy)
+    ST.box((0, -6.4, 8.05), (12.0, 0.5, 0.25), gold)
+    ST.box((0, -6.4, 5.35), (12.0, 0.5, 0.25), gold)
+    # Podium + BIG GOLD NAME BOOK on stage right (flush on stage z=0.0!)
+    ST.box((5.6, -2.4, 0.95), (1.9, 1.5, 1.9), wood_d)
+    ST.box((5.6, -2.4, 1.96), (2.2, 1.8, 0.2), wood_l)
+    ST.box((5.6, -2.3, 2.18), (1.4, 1.1, 0.26), gold)      # Big Name Book
+    ST.box((5.6, -2.3, 2.34), (1.28, 0.96, 0.08), trim)    # white pages
+    ST.box((4.6, -2.3, 2.22), (0.35, 0.35, 0.38), mat("ms_stamp", "#d62828", 0.35))
+    # Giant spelling letter cards on left easel (flush on stage z=0.0!)
+    ST.box((-5.8, -3.0, 1.2), (3.4, 0.3, 2.4), wood_d)
     for i, lx in enumerate((-6.8, -6.15, -5.5, -4.85)):
-        ST.box((lx, -4.22, 2.3), (0.55, 0.08, 0.95), trim)
+        ST.box((lx, -2.82, 1.4), (0.55, 0.08, 0.95), trim)
     ST.build()
 
     # Bold 3D MATCH DAY lettering on sign board (faces +y camera)
-    K.text("MATCH DAY", (0, -8.85, 7.65), 1.55, "#ffd447",
+    K.text("MATCH DAY", (0, -6.15, 6.75), 1.55, "#ffd447",
            rot=(math.radians(90), 0, math.radians(180)), extrude=0.12, emit=0.6)
 
     # Festive triangular pennant banners strung ABOVE the MATCH DAY sign (pointing down!)
     flag_cols = [mat(f"ms_fl{i}", c, 0.5) for i, c in enumerate(("#ff4d6d", "#ffd23f", "#3ac6ff", "#a855f7", "#4ade80"))]
     BN = Batch("ms_banners")
-    for row_y, row_z in ((-2.5, 10.6), (-7.2, 11.4)):
+    for row_y, row_z in ((-1.0, 9.6), (-5.2, 10.4)):
         BN.box((0, row_y, row_z), (24.0, 0.06, 0.06), mat("ms_rope", "#3b3532", 0.7))
         for k in range(15):
             fx = -10.5 + k * 1.5
@@ -105,8 +105,8 @@ def build(rng, lk):
 
     # Real Roblox 3D props from assets/models/
     for bx in (-14.5, 14.5):
-        K.place("lamp", (bx, 2.5, 0.08), yaw=0, scale=0.95, occ=True)
-        K.place("park_bench", (bx, -7.0, 0.08), yaw=90 if bx < 0 else -90, occ=True)
+        K.place("lamp", (bx, 4.5, -0.86), yaw=0, scale=0.95, occ=True)
+        K.place("park_bench", (bx, -4.0, -0.86), yaw=90 if bx < 0 else -90, occ=True)
     for hx, hy, hyaw, hi in ((-34, -22, 15, 0), (34, -22, -15, 1), (-36, 8, 90, 2)):
         K.place(K.M["houses"][hi], (hx, hy, 0.0), yaw=hyaw, scale=0.9)
 
@@ -250,8 +250,8 @@ def build(rng, lk):
     red_r = mat("bs_red", "#c6392c", 0.65)
     trim = mat("bs_trim", "#f5f1e6", 0.5)
     P = Batch("bs_pier")
-    P.box((0, -4.0, 0.12), (24.0, 14.0, 0.36), wood)
-    for px in (-10.5, -5.0, 0.0, 5.0, 10.5):
+    P.box((0, -4.0, -0.18), (24.0, 14.0, 0.36), wood)
+    for px in (-10.5, 10.5):
         P.box((px, -10.4, 0.9), (0.65, 0.65, 2.8), wood_d)
         P.box((px, 2.4, 0.9), (0.65, 0.65, 2.8), wood_d)
     # Cozy Bait Shop shack behind left side of pier (-x, -y)
