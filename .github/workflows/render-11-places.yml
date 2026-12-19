@@ -1,0 +1,56 @@
+name: Render 11 Cinematic Places in 1 PNG
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render-11:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Pillow
+        run: pip install pillow
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+      - name: Render 11 cinematic places & stitch into 1 PNG
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_11_cinematic_places.py
+          python3 -c '
+          import glob, math, os
+          from PIL import Image, ImageDraw
+          tiles = sorted(glob.glob("cinematic_tiles/*.png"))
+          tw, th, cols = 360, 640, 4
+          rows = math.ceil(len(tiles) / cols)
+          sheet = Image.new("RGB", (cols * tw, rows * th), (15, 15, 20))
+          draw = ImageDraw.Draw(sheet)
+          for i, p in enumerate(tiles):
+              im = Image.open(p).convert("RGB").resize((tw, th), Image.LANCZOS)
+              x, y = (i % cols) * tw, (i // cols) * th
+              sheet.paste(im, (x, y))
+              draw.rectangle([x, y, x + tw, y + 26], fill=(0, 0, 0))
+              name = os.path.basename(p).replace(".png", "").split("_", 1)[1]
+              draw.text((x + 8, y + 6), f"{i+1}. {name}", fill=(255, 225, 90))
+          sheet.save("cinematic_11_places.png")
+          print("Saved cinematic_11_places.png", len(tiles))
+          '
+      - name: Publish cinematic_11_places.png to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "cin11-${{ github.run_id }}"             --repo "${{ github.repository }}"             cinematic_11_places.png             --title "11 Cinematic Places (1 PNG)"             --notes "Stage + 10 custom 3D sets"
