@@ -101,7 +101,9 @@ jobs:
         env:
           PLAN_JSON_B64: ${{ inputs.plan_json_b64 || '' }}
           STORY_PROMPT: ${{ inputs.story_prompt || '' }}
-        run: python scripts/prepare_dynamic_story.py
+        run: |
+          python scripts/install_custom_setlib.py
+          python scripts/prepare_dynamic_story.py
 
       - name: Voice and check story clip
         run: |
@@ -205,6 +207,7 @@ jobs:
         run: |
           CLIP="${{ needs.prepare.outputs.clip_name }}"
           cp -r prepared/upstream/* upstream/
+          python scripts/install_custom_setlib.py
           python scripts/patch_overhead_tags.py
           python scripts/patch_sakura_park.py
           python scripts/patch_tsumazi_props.py
