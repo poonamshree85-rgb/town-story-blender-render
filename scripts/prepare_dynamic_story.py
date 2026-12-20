@@ -14,6 +14,9 @@ VALID_FACES = {
     "neutral", "sad", "cry", "happy", "laugh", "grin", "joy", "shock",
     "scream", "worried", "nervous", "smug", "angry", "furious", "dizzy",
     "blushing", "love", "talk", "dotSmile",
+    "sparkle", "sob", "shy", "sleepy", "side_eye", "wink",
+    "heart_eyes", "star_struck", "blush_smile", "eyebrow_raise", "pout",
+    "confused", "deadpan", "determined",
 }
 DEFAULT_CAST = {
     "kip": "kip_c",
