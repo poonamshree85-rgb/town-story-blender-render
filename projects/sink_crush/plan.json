@@ -1,275 +1,171 @@
 {
   "cast": {
-    "kip": "kip_c",
-    "leo": "leo_c",
-    "maya": "mia",
-    "milo": "milo_c",
-    "dad": "dad_c",
-    "mayor": "mayor_c",
-    "police": "police_c"
+    "sakura": "sakura_c",
+    "hiro": "hiro_c",
+    "remy": "remy"
   },
   "beats": [
     {
-      "text": "In this town, whenever you get embarrassed, you sink straight into the floor.",
+      "text": "In this town, every time you hide a crush, a glowing note falls out of your locker.",
       "set": "school_hall",
       "place": {
-        "kip": [-11.0, 0.0, -70],
-        "leo": [0.0, 0.0, 0],
-        "maya": [4.5, 0.0, 15]
+        "sakura": [-2.5, 0.2, -10],
+        "hiro": [2.5, 0.2, 12],
+        "remy": [0.0, -3.5, 0]
       },
       "do": [
-        { "who": "kip", "do": "run", "to": [-4.5, 0.0], "at": "w0" },
-        { "who": "kip", "do": "turn", "yaw": -15, "at": "w6" },
-        { "who": "kip", "do": "face", "face": "blushing", "at": "w6" },
-        { "who": "kip", "do": "sink", "to": 1.8, "slam": true, "at": "w8" },
-        { "who": "maya", "do": "wave", "at": "w4" },
-        { "who": "leo", "do": "point", "xy": [-4.5, 0.0], "at": "w8" }
+        { "who": "sakura", "do": "face", "face": "blushing", "at": "w0" },
+        { "who": "sakura", "do": "pose", "pose": "hands_on_face", "face": "shock", "at": "w9" },
+        { "who": "hiro", "do": "face", "face": "happy", "at": "w2" },
+        { "who": "hiro", "do": "wave", "at": "w7" },
+        { "who": "remy", "do": "face", "face": "smug", "at": "w4" },
+        { "who": "remy", "do": "point", "xy": [-2.5, 0.2], "at": "w8" }
       ],
       "shots": [
-        { "at": "w0", "on": "kip", "size": "medium", "height": "chest", "az": -25, "world_az": true, "follow": true },
-        { "at": "w7", "on": ["kip", "leo", "maya"], "size": "group", "az": 0, "world_az": true }
+        { "at": "w0", "on": ["sakura", "hiro", "remy"], "size": "group", "az": -18, "world_az": true, "move": "push", "amount": 0.14 },
+        { "at": "w9", "on": "sakura", "size": "close", "height": "eye", "az": 12, "world_az": true, "move": "push", "amount": 0.10 }
       ],
-      "life": [0, 1]
+      "sfx": [["sparkle", "w9", 0.9]],
+      "life": [1, 2]
     },
     {
-      "text": "One awkward moment drops you to your knees, and a bad stumble drops you even deeper.",
+      "text": "Sakura kept hiding her feelings for Hiro, so Remy teased her nonstop in the hallway.",
       "set": "school_hall",
       "place": {
-        "milo": [-2.6, 0.0, -10],
-        "leo": [2.6, 0.0, 10]
+        "sakura": [-2.8, 0.2, -15],
+        "remy": [2.2, 0.2, 15],
+        "hiro": [0.0, -4.5, 5]
       },
       "do": [
-        { "who": "milo", "do": "pose", "pose": "shrug", "face": "nervous", "at": "w0" },
-        { "who": "milo", "do": "sink", "to": 1.4, "at": "w3" },
-        { "who": "milo", "do": "sink", "to": 2.9, "slam": true, "at": "w9" },
-        { "who": "leo", "do": "face", "face": "shock", "at": "w9" }
+        { "who": "sakura", "do": "face", "face": "nervous", "at": "w0" },
+        { "who": "sakura", "do": "pose", "pose": "hands_on_face", "face": "blushing", "at": "w6" },
+        { "who": "remy", "do": "point", "xy": [-2.8, 0.2], "at": "w1" },
+        { "who": "remy", "do": "face", "face": "grin", "at": "w2" },
+        { "who": "hiro", "do": "face", "face": "happy", "at": "w4" },
+        { "who": "hiro", "do": "look", "turn": -12, "at": "w7" }
       ],
       "shots": [
-        { "at": "w0", "on": ["milo", "leo"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w8", "on": "milo", "size": "medium", "height": "chest", "az": -10, "world_az": true }
+        { "at": "w0", "on": "remy", "size": "medium", "height": "chest", "az": 20, "world_az": true, "move": "orbit", "amount": 0.12 },
+        { "at": "w6", "on": "sakura", "size": "close", "height": "eye", "az": -15, "world_az": true, "move": "push", "amount": 0.12 }
+      ],
+      "life": [1, 2]
+    },
+    {
+      "text": "One afternoon, Hiro picked up a pink note right off the floor and smiled.",
+      "set": "school_hall",
+      "place": {
+        "hiro": [0.0, 0.2, 0],
+        "sakura": [-5.2, 0.2, -20],
+        "remy": [5.2, 0.2, 20]
+      },
+      "do": [
+        { "who": "hiro", "do": "face", "face": "shock", "at": "w1" },
+        { "who": "hiro", "do": "face", "face": "happy", "at": "w9" },
+        { "who": "sakura", "do": "pose", "pose": "both_arms_up", "face": "scream", "at": "w6" },
+        { "who": "remy", "do": "pose", "pose": "facepalm", "face": "smug", "at": "w7" }
+      ],
+      "shots": [
+        { "at": "w0", "on": "hiro", "size": "medium", "height": "chest", "az": -20, "world_az": true, "move": "push", "amount": 0.14 },
+        { "at": "w7", "on": "sakura", "size": "close", "height": "eye", "az": 18, "world_az": true, "move": "push", "amount": 0.10 }
+      ],
+      "sfx": [["sparkle", "w9", 0.85]],
+      "life": [1, 2]
+    },
+    {
+      "text": "Sakura panicked and ran straight home, crashing onto her bed with her face burning red.",
+      "set": "bedroom",
+      "place": {
+        "sakura": [-3.0, 0.5, 0]
+      },
+      "do": [
+        { "who": "sakura", "do": "run", "to": [1.5, 0.5], "at": "w0" },
+        { "who": "sakura", "do": "lie", "at": "w6" },
+        { "who": "sakura", "do": "face", "face": "blushing", "at": "w6" }
+      ],
+      "shots": [
+        { "at": "w0", "on": "sakura", "size": "medium", "height": "chest", "az": -22, "world_az": true, "follow": true, "move": "push", "amount": 0.10 },
+        { "at": "w6", "on": "sakura", "size": "close", "height": "ground", "az": 16, "world_az": true, "move": "orbit", "amount": 0.10 }
       ],
       "life": [0, 1]
     },
     {
-      "text": "Even the mayor once sank right in front of the local police officer.",
-      "set": "school_front",
+      "text": "Then Remy burst in with bad news: Hiro thought the note was from someone else.",
+      "set": "bedroom",
       "place": {
-        "mayor": [-2.6, 0.4, -10],
-        "police": [2.6, 0.4, 10]
+        "sakura": [-2.4, 0.4, -10],
+        "remy": [3.8, 0.4, 15]
       },
       "do": [
-        { "who": "mayor", "do": "wave", "at": "w0" },
-        { "who": "mayor", "do": "sink", "to": 2.6, "slam": true, "at": "w3" },
-        { "who": "police", "do": "pose", "pose": "arms_crossed", "face": "shock", "at": "w4" }
+        { "who": "remy", "do": "run", "to": [2.2, 0.4], "at": "w0" },
+        { "who": "remy", "do": "pose", "pose": "shrug", "face": "worried", "at": "w4" },
+        { "who": "sakura", "do": "face", "face": "shock", "at": "w3" },
+        { "who": "sakura", "do": "face", "face": "sad", "at": "w8" }
       ],
       "shots": [
-        { "at": "w0", "on": ["mayor", "police"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w6", "on": "mayor", "size": "medium", "height": "chest", "az": -10, "world_az": true }
+        { "at": "w0", "on": ["sakura", "remy"], "size": "group", "az": 20, "world_az": true, "move": "push", "amount": 0.14 },
+        { "at": "w8", "on": "sakura", "size": "close", "height": "eye", "az": -14, "world_az": true, "move": "push", "amount": 0.12 }
       ],
-      "life": [0, 2]
+      "life": [1, 2]
     },
     {
-      "text": "My dad told me only one thing pulls you back up: making someone else smile.",
-      "set": "driveway",
+      "text": "The next night under the sakura trees, Sakura finally walked over with one last note.",
+      "set": "park_night",
       "place": {
-        "dad": [-2.6, 0.4, -10],
-        "kip": [2.6, 0.4, 10]
+        "sakura": [-6.2, 0.2, -15],
+        "hiro": [2.4, 0.2, 12]
       },
       "do": [
-        { "who": "dad", "do": "pose", "pose": "point", "face": "dotSmile", "at": "w1" },
-        { "who": "kip", "do": "nod", "at": "w6" },
-        { "who": "kip", "do": "face", "face": "happy", "at": "w10" }
+        { "who": "sakura", "do": "walk", "to": [-2.2, 0.2], "at": "w0" },
+        { "who": "sakura", "do": "face", "face": "nervous", "at": "w1" },
+        { "who": "hiro", "do": "face", "face": "happy", "at": "w4" },
+        { "who": "hiro", "do": "wave", "at": "w7" }
       ],
       "shots": [
-        { "at": "w0", "on": ["dad", "kip"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w9", "on": "kip", "size": "medium", "height": "chest", "az": 15, "world_az": true }
+        { "at": "w0", "on": ["sakura", "hiro"], "size": "group", "az": -24, "world_az": true, "move": "orbit", "amount": 0.14 },
+        { "at": "w8", "on": "sakura", "size": "close", "height": "eye", "az": 15, "world_az": true, "move": "push", "amount": 0.10 }
       ],
-      "life": [0, 1]
+      "life": [1, 2]
     },
     {
-      "text": "The problem was my best friend Leo, whose sister Maya was my secret crush.",
-      "set": "cafeteria",
+      "text": "Before she could speak, Hiro pulled out a whole stack of pink notes from his pocket.",
+      "set": "park_night",
       "place": {
-        "leo": [-4.5, 0.0, -10],
-        "maya": [0.0, 0.0, 0],
-        "kip": [4.5, 0.0, 10]
+        "sakura": [-2.4, 0.2, -12],
+        "hiro": [2.4, 0.2, 12]
       },
       "do": [
-        { "who": "leo", "do": "pose", "pose": "hips", "face": "smug", "at": "w1" },
-        { "who": "maya", "do": "wave", "at": "w6" },
-        { "who": "kip", "do": "face", "face": "love", "at": "w8" }
+        { "who": "hiro", "do": "pose", "pose": "both_arms_up", "face": "grin", "at": "w5" },
+        { "who": "sakura", "do": "face", "face": "shock", "at": "w6" },
+        { "who": "sakura", "do": "hop", "at": "w9" }
       ],
       "shots": [
-        { "at": "w0", "on": ["leo", "maya", "kip"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": 15, "world_az": true }
+        { "at": "w0", "on": "hiro", "size": "medium", "height": "chest", "az": 18, "world_az": true, "move": "push", "amount": 0.15 },
+        { "at": "w7", "on": "sakura", "size": "close", "height": "eye", "az": -16, "world_az": true, "move": "push", "amount": 0.10 }
       ],
-      "life": [0, 1]
+      "sfx": [["sparkle", "w5", 0.9]],
+      "life": [1, 2]
     },
     {
-      "text": "Every lunch, Leo yelled embarrassing secrets across the cafeteria just to watch me drop.",
-      "set": "cafeteria",
+      "text": "He grinned and whispered he had been dropping them for her all year too.",
+      "set": "park_night",
       "place": {
-        "leo": [-4.5, 0.0, -10],
-        "kip": [0.0, 0.0, 0],
-        "maya": [4.5, 0.0, 10]
+        "sakura": [-2.2, 0.2, -10],
+        "hiro": [2.2, 0.2, 10],
+        "remy": [0.0, -5.0, 0]
       },
       "do": [
-        { "who": "leo", "do": "point", "xy": [0.0, 0.0], "at": "w2" },
-        { "who": "leo", "do": "face", "face": "grin", "at": "w3" },
-        { "who": "kip", "do": "sink", "to": 2.2, "slam": true, "at": "w8" },
-        { "who": "kip", "do": "face", "face": "blushing", "at": "w7" },
-        { "who": "maya", "do": "face", "face": "shock", "at": "w9" }
+        { "who": "hiro", "do": "face", "face": "grin", "at": "w0" },
+        { "who": "sakura", "do": "face", "face": "blushing", "at": "w3" },
+        { "who": "sakura", "do": "pose", "pose": "hands_on_face", "face": "happy", "at": "w7" },
+        { "who": "remy", "do": "face", "face": "happy", "at": "w5" },
+        { "who": "remy", "do": "wave", "at": "w8" }
       ],
       "shots": [
-        { "at": "w0", "on": ["leo", "kip", "maya"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": 0, "world_az": true }
+        { "at": "w0", "on": ["sakura", "hiro", "remy"], "size": "group", "az": 22, "world_az": true, "move": "orbit", "amount": 0.15 },
+        { "at": "w6", "on": "sakura", "size": "close", "height": "eye", "az": -12, "world_az": true, "move": "push", "amount": 0.10 }
       ],
-      "life": [0, 1]
-    },
-    {
-      "text": "By Friday afternoon, I was terrified to even walk near her at the park.",
-      "set": "park",
-      "place": {
-        "kip": [-9.5, 0.0, -60],
-        "maya": [3.5, 0.0, 15]
-      },
-      "do": [
-        { "who": "kip", "do": "walk", "to": [-3.5, 0.0], "at": "w0" },
-        { "who": "kip", "do": "turn", "yaw": -10, "at": "w7" },
-        { "who": "kip", "do": "face", "face": "nervous", "at": "w2" },
-        { "who": "maya", "do": "face", "face": "happy", "at": "w6" }
-      ],
-      "shots": [
-        { "at": "w0", "on": ["kip", "maya"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": -10, "world_az": true }
-      ],
-      "life": [0, 2]
-    },
-    {
-      "text": "She walked over and asked why I always vanished when she smiled at me.",
-      "set": "park",
-      "place": {
-        "leo": [-4.5, 0.0, -15],
-        "kip": [0.0, 0.0, 0],
-        "maya": [7.5, 0.0, 50]
-      },
-      "do": [
-        { "who": "maya", "do": "walk", "to": [4.2, 0.0], "at": "w0" },
-        { "who": "maya", "do": "turn", "yaw": 10, "at": "w4" },
-        { "who": "maya", "do": "face", "face": "happy", "at": "w6" },
-        { "who": "kip", "do": "sink", "to": 1.6, "at": "w8" },
-        { "who": "leo", "do": "face", "face": "smug", "at": "w7" }
-      ],
-      "shots": [
-        { "at": "w0", "on": ["leo", "kip", "maya"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w7", "on": "kip", "size": "medium", "height": "chest", "az": 0, "world_az": true }
-      ],
-      "life": [0, 2]
-    },
-    {
-      "text": "Before I could answer, Milo came sprinting out of control straight toward Maya!",
-      "set": "school_front",
-      "place": {
-        "milo": [-12.0, 0.4, -75],
-        "kip": [0.0, 0.4, 0],
-        "maya": [4.8, 0.4, 15]
-      },
-      "do": [
-        { "who": "kip", "do": "sink", "to": 1.5, "dur": 0.05, "at": "w0" },
-        { "who": "milo", "do": "run", "to": [-4.5, 0.4], "at": "w3" },
-        { "who": "milo", "do": "turn", "yaw": -15, "at": "w8" },
-        { "who": "maya", "do": "pose", "pose": "hands_on_face", "face": "scream", "at": "w7" }
-      ],
-      "shots": [
-        { "at": "w0", "on": "milo", "size": "medium", "height": "chest", "az": -25, "world_az": true, "follow": true },
-        { "at": "w7", "on": ["milo", "kip", "maya"], "size": "group", "az": 0, "world_az": true }
-      ],
-      "life": [0, 1]
-    },
-    {
-      "text": "I forgot to be embarrassed and popped out of the sidewalk like a rocket.",
-      "set": "school_front",
-      "place": {
-        "milo": [-8.0, 0.4, -55],
-        "kip": [0.0, 0.4, 0],
-        "maya": [4.5, 0.4, 15]
-      },
-      "do": [
-        { "who": "kip", "do": "sink", "to": 1.8, "dur": 0.05, "at": "w0" },
-        { "who": "kip", "do": "pop", "at": "w5" },
-        { "who": "kip", "do": "face", "face": "shock", "at": "w5" },
-        { "who": "milo", "do": "run", "to": [-4.2, 0.4], "at": "w1" },
-        { "who": "milo", "do": "turn", "yaw": -15, "at": "w6" }
-      ],
-      "shots": [
-        { "at": "w0", "on": "kip", "size": "medium", "height": "chest", "az": -10, "world_az": true },
-        { "at": "w6", "on": ["milo", "kip", "maya"], "size": "group", "az": 0, "world_az": true }
-      ],
-      "life": [0, 1]
-    },
-    {
-      "text": "I caught Milo mid-step, and we both tumbled straight into the grass.",
-      "set": "school_front",
-      "place": {
-        "leo": [-7.5, 2.0, -15],
-        "kip": [-2.6, 7.0, -10],
-        "milo": [2.8, 7.0, 10],
-        "maya": [7.5, 2.0, 15]
-      },
-      "do": [
-        { "who": "kip", "do": "fall", "face": "dizzy", "at": "w4" },
-        { "who": "milo", "do": "fall", "face": "pain", "at": "w5" },
-        { "who": "maya", "do": "face", "face": "shock", "at": "w6" },
-        { "who": "leo", "do": "face", "face": "shock", "at": "w6" }
-      ],
-      "shots": [
-        { "at": "w0", "on": ["kip", "milo"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w5", "on": ["leo", "kip", "milo", "maya"], "size": "group", "az": 0, "world_az": true }
-      ],
-      "life": [0, 1]
-    },
-    {
-      "text": "I waited to drop forever, until Maya burst out laughing and helped me up.",
-      "set": "school_front",
-      "place": {
-        "leo": [-6.5, 1.0, -15],
-        "kip": [-1.2, 1.0, -5],
-        "maya": [3.8, 1.0, 15]
-      },
-      "do": [
-        { "who": "kip", "do": "fall", "face": "worried", "at": "w0" },
-        { "who": "maya", "do": "face", "face": "happy", "at": "w6" },
-        { "who": "maya", "do": "help_up", "target": "kip", "at": "w7" },
-        { "who": "leo", "do": "face", "face": "grin", "at": "w8" }
-      ],
-      "shots": [
-        { "at": "w0", "on": ["leo", "kip", "maya"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w7", "on": ["kip", "maya"], "size": "group", "az": 0, "world_az": true }
-      ],
-      "life": [0, 1]
-    },
-    {
-      "text": "Turns out Dad was right: one real smile lifted me all the way back up.",
-      "set": "park",
-      "place": {
-        "leo": [-6.6, 0.0, -15],
-        "kip": [-2.2, 0.0, -5],
-        "maya": [2.2, 0.0, 5],
-        "dad": [6.6, 0.0, 15]
-      },
-      "do": [
-        { "who": "kip", "do": "hop", "at": "w5" },
-        { "who": "kip", "do": "face", "face": "love", "at": "w6" },
-        { "who": "maya", "do": "face", "face": "happy", "at": "w4" },
-        { "who": "leo", "do": "pose", "pose": "both_arms_up", "face": "grin", "at": "w7" },
-        { "who": "dad", "do": "pose", "pose": "hips", "face": "dotSmile", "at": "w7" }
-      ],
-      "shots": [
-        { "at": "w0", "on": ["leo", "kip", "maya", "dad"], "size": "group", "az": 0, "world_az": true },
-        { "at": "w6", "on": ["kip", "maya"], "size": "group", "az": 0, "world_az": true }
-      ],
-      "sfx": [["sparkle", "w5", 1.0]],
-      "life": [0, 2]
+      "sfx": [["sparkle", "w6", 1.0]],
+      "life": [1, 2]
     }
   ]
 }
