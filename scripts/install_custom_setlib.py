@@ -394,7 +394,7 @@ def build(rng, lk):
     SH.build()
 
     # Exact forward-facing white text on sage signboard (rot 90,0,180 faces +y camera!)
-    K.text("SHIRAHANA HIGH SCHOOL", (0, -9.76, 8.1), 0.72, "#f8faf7",
+    K.text("SHIRAHANA HIGH SCHOOL", (0, -9.55, 8.1), 0.68, "#f8faf7",
            rot=(math.radians(90), 0, math.radians(180)), extrude=0.05)
 
     # Cute wooden bench with sage-green legs on left/right courtyard (matching f_05.png)
@@ -420,13 +420,13 @@ def build(rng, lk):
     FL.build()
 
     # Lush pink cherry-blossom (sakura) trees framing left & right edges just like start_hd.png!
-    p1 = mat("sh_sak1", "#f4a5be", 0.70)
-    p2 = mat("sh_sak2", "#e884a4", 0.72)
-    p3 = mat("sh_sak3", "#ffd0e0", 0.68)
+    p1 = mat("sh_sak1", "#ff8eb3", 0.62)
+    p2 = mat("sh_sak2", "#f06896", 0.65)
+    p3 = mat("sh_sak3", "#ffd4e5", 0.58)
     trunk = mat("sh_trunk", "#4a3832", 0.90)
     TK = Batch("sh_sakura_trees")
-    _sakura_tree(TK, -11.5, -5.0, 1.25, p1, p2, p3, trunk, rng)
-    _sakura_tree(TK, 11.5, -5.0, 1.25, p1, p2, p3, trunk, rng)
+    _sakura_tree(TK, -7.2, -3.5, 1.15, p1, p2, p3, trunk, rng)
+    _sakura_tree(TK, 7.2, -3.5, 1.15, p1, p2, p3, trunk, rng)
     _sakura_tree(TK, -18.0, -14.0, 1.45, p1, p2, p3, trunk, rng)
     _sakura_tree(TK, 18.0, -14.0, 1.45, p1, p2, p3, trunk, rng)
     TK.build()
