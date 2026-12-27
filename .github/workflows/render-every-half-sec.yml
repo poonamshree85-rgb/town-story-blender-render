@@ -1,0 +1,253 @@
+name: Render Every Half-Second Frame (v2 Multi-Textured)
+
+on:
+  workflow_dispatch:
+    inputs:
+      story_title:
+        description: 'Story title'
+        required: false
+        default: 'Shirahana Exact Copy - Half-Second Frames'
+      plan_json_b64:
+        description: 'Base64-encoded exact unchanged plan.json'
+        required: true
+      use_anime_faces:
+        description: 'Use anime faces'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      clip_name: ${{ steps.dyn.outputs.clip_name }}
+      seg_matrix: ${{ steps.dyn.outputs.seg_matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r upstream/requirements.txt
+      - name: Cache offline Kokoro voice models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/kokoro
+          key: kokoro-onnx-v1.0-linux-x64
+      - name: Install and verify offline voice engine
+        run: |
+          python -m pip install 'kokoro-onnx==0.6.1'
+          mkdir -p "$HOME/.cache/kokoro"
+          for file in kokoro-v1.0.onnx voices-v1.0.bin; do
+            dest="$HOME/.cache/kokoro/$file"
+            if [ ! -s "$dest" ]; then
+              curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 --max-time 600 \
+                "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$file" \
+                --output "$dest.part"
+              test -s "$dest.part"
+              mv "$dest.part" "$dest"
+            fi
+          done
+      - name: Download @tsumazi v2 AI + GLB texture pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+          ls -lh ai_assets/
+      - name: Build exact AI-uniform cast & dark @tsumazi eyes
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: |
+          python scripts/build_custom_cast.py
+          python scripts/build_tsumazi_cast.py
+          python scripts/build_5_new_cast.py
+          python scripts/apply_faces2.py
+          if [ "${{ inputs.use_anime_faces }}" = "true" ]; then
+            python scripts/make_anime_faces.py
+          fi
+          python scripts/build_tsumazi_exact.py
+          python scripts/build_tsumazi_props_and_sets.py
+      - name: Prepare exact unchanged story & voice
+        id: dyn
+        env:
+          PLAN_JSON_B64: ${{ inputs.plan_json_b64 }}
+        run: |
+          python scripts/install_custom_setlib.py
+          python scripts/prepare_dynamic_story.py
+      - name: Voice story clip (exact script timing)
+        run: |
+          CLIP="${{ steps.dyn.outputs.clip_name }}"
+          TARGET="${{ steps.dyn.outputs.target_secs }}"
+          cp upstream/settings.example.json upstream/settings.json
+          python -c '
+          import json
+          p = "upstream/settings.json"
+          d = json.load(open(p))
+          d["voice"]["provider"] = "kokoro"
+          d["voice"]["kokoro_voice"] = "am_puck"
+          d["voice"]["speed"] = 1.06
+          json.dump(d, open(p, "w"), indent=2)
+          '
+          cd upstream
+          python make_video.py new "$CLIP" --script "bounce/clips/$CLIP/script.txt"
+          python make_video.py voice "$CLIP" --target "$TARGET"
+          (python make_video.py check "$CLIP" | tee ../check_report.txt) || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: halfsec-prepared
+          path: |
+            upstream/assets/avatars_classic
+            upstream/assets/generated/faces
+            upstream/bounce/clips/${{ steps.dyn.outputs.clip_name }}
+            upstream/settings.json
+            check_report.txt
+
+  render-seg:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        seg: ${{ fromJson(needs.prepare.outputs.seg_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/install_custom_setlib.py
+            scripts/build_tsumazi_props_and_sets.py
+            scripts/patch_overhead_tags.py
+            scripts/patch_sakura_park.py
+            scripts/patch_tsumazi_props.py
+            scripts/patch_tsumazi_v2_render.py
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r upstream/requirements.txt
+      - name: Cache Blender installation
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+      - name: Download @tsumazi v2 AI + GLB pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+      - uses: actions/download-artifact@v4
+        with:
+          name: halfsec-prepared
+          path: prepared
+      - name: Render every 0.5s frame (--fps 2) for segment ${{ matrix.seg }}
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          TSUMAZI_AI_DIR: "${{ github.workspace }}/ai_assets"
+        run: |
+          CLIP="${{ needs.prepare.outputs.clip_name }}"
+          cp -r prepared/upstream/* upstream/
+          python scripts/install_custom_setlib.py
+          python scripts/build_tsumazi_props_and_sets.py
+          python scripts/patch_overhead_tags.py
+          python scripts/patch_sakura_park.py
+          python scripts/patch_tsumazi_props.py
+          python scripts/patch_tsumazi_v2_render.py
+          export BLENDER="$HOME/blender/blender"
+          cd upstream
+          SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 2 --res 540x960 --samples 10 --sheet-only --out "bounce/clips/$CLIP/segs/${{ matrix.seg }}"
+          ls -la "bounce/clips/$CLIP/segs/${{ matrix.seg }}/frames/" | head -n 40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hs-seg-${{ matrix.seg }}
+          path: |
+            upstream/bounce/clips/${{ needs.prepare.outputs.clip_name }}/segs/${{ matrix.seg }}/frames/*.png
+
+  pack-sheets:
+    needs: [prepare, render-seg]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hs-seg-*
+          path: segs_dl
+      - name: Collect all 0.5s frames chronologically & build HD contact sheets
+        run: |
+          python3 - <<'PY'
+          import glob, os, re, shutil, zipfile
+          from PIL import Image, ImageDraw
+
+          os.makedirs("all_frames", exist_ok=True)
+          seg_dirs = sorted(glob.glob("segs_dl/hs-seg-*"), key=lambda p: int(p.rsplit("-", 1)[1]))
+          ordered = []
+          for sd in seg_dirs:
+              seg_idx = int(sd.rsplit("-", 1)[1])
+              pngs = sorted(glob.glob(os.path.join(sd, "**/*.png"), recursive=True))
+              for p in pngs:
+                  ordered.append((seg_idx, p))
+
+          saved = []
+          for i, (seg_idx, src) in enumerate(ordered):
+              ts = i * 0.5
+              dst = os.path.join("all_frames", f"f_{i:03d}_s{seg_idx}_{ts:04.1f}s.png")
+              shutil.copyfile(src, dst)
+              saved.append((i, seg_idx, ts, dst))
+          print(f"Collected {len(saved)} half-second frames across {len(seg_dirs)} segments!")
+
+          # Zip every individual full-res PNG frame
+          with zipfile.ZipFile("all_halfsec_frames.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+              for _, _, _, fp in saved:
+                  zf.write(fp, os.path.basename(fp))
+
+          # Build readable 4x4 HD contact sheets (360x640 per tile -> 1440x2560 per sheet)
+          tw, th = 360, 640
+          per_sheet = 16
+          sheet_files = []
+          for s_i in range(0, len(saved), per_sheet):
+              chunk = saved[s_i:s_i + per_sheet]
+              rows = (len(chunk) + 3) // 4
+              sheet = Image.new("RGB", (4 * tw, rows * th), (16, 16, 22))
+              draw = ImageDraw.Draw(sheet)
+              for j, (idx, seg_idx, ts, fp) in enumerate(chunk):
+                  im = Image.open(fp).convert("RGB").resize((tw, th), Image.LANCZOS)
+                  x, y = (j % 4) * tw, (j // 4) * th
+                  sheet.paste(im, (x, y))
+                  draw.rectangle([x, y, x + 190, y + 32], fill=(0, 0, 0))
+                  draw.text((x + 10, y + 8), f"#{idx:02d}  {ts:04.1f}s  seg{seg_idx}", fill=(255, 228, 96))
+              out_p = f"halfsec_sheet_{s_i // per_sheet + 1:02d}.png"
+              sheet.save(out_p)
+              sheet_files.append(out_p)
+              print("Saved", out_p, f"({len(chunk)} frames)")
+          PY
+          ls -lh halfsec_sheet_*.png all_halfsec_frames.zip
+      - name: Publish all 0.5s contact sheets & ZIP to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "halfsec-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
+            halfsec_sheet_*.png all_halfsec_frames.zip \
+            --title "${{ inputs.story_title }}" \
+            --notes "Every 0.5s frame (--fps 2, 540x960) of the exact unchanged Shirahana story with v2 multi-textured assets & real sakura GLBs"
