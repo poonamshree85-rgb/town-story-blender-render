@@ -1,5 +1,7 @@
-"""Patch upstream/bounce/render/blender_render.py with @tsumazi v2 multi-textured sets,
-real sakura/house GLBs, round clocks, crisp UV signs/doors/windows/noren, and warm sakura lighting."""
+"""Patch upstream/bounce/render/blender_render.py with FULL @tsumazi Part 1 upgrades:
+multi-textured sets, real GLB sakura/house, in-hand Rose AI phone, sculpted tulip bouquet,
+smooth kissing animation, full-screen dark-mode mobile chat prop, pure-black shadow attacker,
+and animated rushing metro train!"""
 import os
 
 TARGET = os.path.join("upstream", "bounce", "render", "blender_render.py")
@@ -11,10 +13,12 @@ def _tsumazi_v2_upgrade():
     import bmesh
     from mathutils import Vector
 
+    seg_idx = int(os.environ.get("SEG", "-1"))
     ai_dir = os.environ.get("TSUMAZI_AI_DIR", "")
     if not ai_dir or not os.path.isdir(ai_dir):
         cand = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "ai_assets"))
         ai_dir = cand if os.path.isdir(cand) else os.path.abspath("ai_assets")
+    prop_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "generated", "tsumazi_props"))
     if not os.path.isdir(ai_dir):
         print("TSUMAZI_V2: ai_assets dir not found, skipping:", ai_dir)
         return
@@ -97,7 +101,7 @@ def _tsumazi_v2_upgrade():
 
     def add_uv_plane(name, img_path, loc, sx, sy, rot_deg=(90, 0, 180), rough=0.48, emit=0.0):
         if not os.path.exists(img_path):
-            return
+            return None
         bpy.ops.mesh.primitive_plane_add(
             size=1.0, location=loc,
             rotation=(math.radians(rot_deg[0]), math.radians(rot_deg[1]), math.radians(rot_deg[2])),
@@ -106,6 +110,7 @@ def _tsumazi_v2_upgrade():
         o.name = name
         o.scale = (sx, sy, 1.0)
         o.data.materials.append(make_uv_tex(f"tzm_{name}", img_path, rough=rough, emit=emit))
+        return o
 
     def add_clock(name, img_path, loc, radius=1.5, depth=0.30, rim_rgb=(0.28, 0.44, 0.33)):
         if not os.path.exists(img_path):
@@ -153,6 +158,122 @@ def _tsumazi_v2_upgrade():
         parent.location = Vector((loc[0], loc[1], loc[2] - mins.z * sc))
         parent.rotation_euler = (0, 0, math.radians(yaw_deg))
 
+    def attach_phone_to_rig(rig, img_path, side="Left"):
+        if not rig or not os.path.exists(img_path):
+            return
+        root = bpy.data.objects.new("PhoneRoot", None)
+        scene.collection.objects.link(root)
+        m_body = bpy.data.materials.new("PhoneBody"); m_body.use_nodes = True
+        bsdf = m_body.node_tree.nodes["Principled BSDF"]
+        bsdf.inputs["Base Color"].default_value = (0.05, 0.05, 0.08, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.25
+        bsdf.inputs["Metallic"].default_value = 0.65
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
+        body = bpy.context.active_object; body.name = "PhoneBezel"
+        body.scale = (0.88, 0.08, 1.56); body.data.materials.append(m_body); body.parent = root
+        bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0.064, 0), rotation=(math.radians(90), 0, math.radians(180)))
+        scr = bpy.context.active_object; scr.name = "PhoneScreenAI"
+        scr.scale = (0.78, 1.44, 1.0)
+        scr.data.materials.append(make_uv_tex("PhoneScrMat", img_path, rough=0.20, emit=0.95))
+        scr.parent = root
+        root.parent = rig["root"]
+        root.location = Vector((1.42 if side == "Left" else -1.42, 1.55, 3.45))
+        root.rotation_euler = (math.radians(-4), 0, math.radians(6 if side == "Left" else -6))
+
+    def attach_tulips_to_rig(rig, side="Right"):
+        if not rig or not os.path.exists(ap("tex_tulip_petal.png")):
+            return
+        m_kraft = make_box_tex("bq_kraft", ap("tex_kraft_wrap.png"), scale=1.4, rough=0.78, bump=0.10)
+        m_kraft_in = make_box_tex("bq_kraft_in", ap("tex_kraft_wrap.png"), scale=1.8, rough=0.80, bump=0.08, tint=(0.98, 0.90, 0.84))
+        m_rib = make_box_tex("bq_ribbon", ap("tex_pink_ribbon.png"), scale=1.6, rough=0.28, spec=0.65, bump=0.04)
+        m_petal = make_box_tex("bq_petal", ap("tex_tulip_petal.png"), scale=2.2, rough=0.38, spec=0.35, bump=0.05)
+        m_stem = make_box_tex("bq_stem", ap("tex_tulip_stem.png"), scale=2.0, rough=0.62, bump=0.06)
+        m_stam = bpy.data.materials.new("bq_stamen"); m_stam.use_nodes = True
+        m_stam.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.98, 0.82, 0.22, 1.0)
+        broot = bpy.data.objects.new("TulipBouquetRoot", None)
+        scene.collection.objects.link(broot)
+        for i in range(8):
+            a = -math.pi * 0.72 + i * (math.pi * 1.44 / 7.0)
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
+            wp = bpy.context.active_object; wp.parent = broot
+            wp.scale = (0.58, 0.04, 1.45)
+            wp.location = Vector((0.36 * math.sin(a), -0.32 * math.cos(a) - 0.08, 0.14 + (i % 2) * 0.10))
+            wp.rotation_euler = (math.radians(-18), math.radians(14 * math.sin(a)), a)
+            wp.data.materials.append(m_kraft if i % 2 == 0 else m_kraft_in)
+        bpy.ops.mesh.primitive_cone_add(vertices=18, radius1=0.22, radius2=0.72, depth=1.18, location=(0, 0, 0.02))
+        cone = bpy.context.active_object; cone.parent = broot; cone.data.materials.append(m_kraft_in)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=18, radius=0.33, depth=0.18, location=(0, 0, -0.18))
+        band = bpy.context.active_object; band.parent = broot; band.data.materials.append(m_rib)
+        for sx in (-1, 1):
+            bpy.ops.mesh.primitive_torus_add(major_radius=0.16, minor_radius=0.05, location=(sx * 0.22, 0.28, -0.18), rotation=(math.radians(82), math.radians(sx * 18), 0))
+            lp = bpy.context.active_object; lp.parent = broot; lp.data.materials.append(m_rib)
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx * 0.16, 0.26, -0.44), rotation=(math.radians(12), math.radians(sx * 18), 0))
+            tl = bpy.context.active_object; tl.scale = (0.11, 0.025, 0.48); tl.parent = broot; tl.data.materials.append(m_rib)
+        for loc, tlt, sc in (
+            ((-0.34, 0.04, 0.80), (-10, -20, 12), 1.05),
+            ((0.0, 0.18, 0.94), (-8, 0, 0), 1.12),
+            ((0.34, 0.04, 0.80), (-10, 20, -12), 1.05),
+            ((-0.20, -0.14, 0.72), (8, -14, 24), 0.98),
+            ((0.20, -0.14, 0.72), (8, 14, -24), 0.98),
+            ((0.0, -0.02, 0.76), (4, 0, 45), 1.00),
+        ):
+            tul = bpy.data.objects.new("Tulip", None); scene.collection.objects.link(tul)
+            tul.parent = broot; tul.location = Vector(loc)
+            tul.rotation_euler = tuple(math.radians(x) for x in tlt); tul.scale = (sc, sc, sc)
+            for k in range(4):
+                ang = k * (math.pi * 0.5)
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=10, radius=0.16, location=(0, 0, 0))
+                p = bpy.context.active_object; p.parent = tul
+                p.scale = (0.85, 0.42, 1.65)
+                p.location = Vector((0.08 * math.cos(ang), 0.08 * math.sin(ang), 0.22))
+                p.rotation_euler = (math.radians(18) * math.sin(ang), -math.radians(18) * math.cos(ang), ang + math.pi * 0.5)
+                p.data.materials.append(m_petal)
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.06, location=(0, 0, 0.20))
+            st = bpy.context.active_object; st.parent = tul; st.data.materials.append(m_stam)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.042, depth=1.25, location=(0, 0, -0.58))
+            sm = bpy.context.active_object; sm.parent = tul; sm.data.materials.append(m_stem)
+        broot.parent = rig["root"]
+        broot.location = Vector((-1.38 if side == "Right" else 1.38, 1.52, 3.12))
+        broot.rotation_euler = (math.radians(16), math.radians(12 if side == "Right" else -12), math.radians(-10))
+
+    # Full-screen dark-mode mobile chat screen beat ("bro · 7 messages · not read")!
+    if SET_NAME == "phone_texts":
+        w = bpy.data.worlds.new("DarkVoid"); scene.world = w; w.use_nodes = True
+        w.node_tree.nodes["Background"].inputs[0].default_value = (0.02, 0.02, 0.04, 1.0)
+        for rig in rigs.values():
+            for o in rig["collection"].objects:
+                o.hide_render = True
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, 4.5))
+        pb = bpy.context.active_object; pb.scale = (5.3, 0.35, 9.2)
+        m_pb = bpy.data.materials.new("PB"); m_pb.use_nodes = True
+        m_pb.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.06, 0.06, 0.09, 1.0)
+        pb.data.materials.append(m_pb)
+        add_uv_plane("PScrPlane", os.path.join(prop_dir, "phone_texts.png"), (0.0, 0.22, 4.5), 4.85, 8.6, rough=0.25, emit=1.25)
+        scene.camera.location = Vector((0.0, 14.2, 4.5))
+        scene.camera.rotation_euler = (Vector((0.0, 0.0, 4.5)) - scene.camera.location).to_track_quat("-Z", "Y").to_euler()
+        scene.camera.data.lens = 36
+        def _lock_pt_cam(scn, *_):
+            scn.camera.location = Vector((0.0, 14.2, 4.5))
+            scn.camera.rotation_euler = (Vector((0.0, 0.0, 4.5)) - scn.camera.location).to_track_quat("-Z", "Y").to_euler()
+            scn.camera.data.lens = 36
+        bpy.app.handlers.frame_change_post.append(_lock_pt_cam)
+        print("TSUMAZI_V2: Configured full-screen phone_texts chat beat!")
+        return
+
+    # Pure-black silhouette shadow attacker if present in scene!
+    if "shadow" in rigs:
+        m_sh = bpy.data.materials.new("ShadowBlack"); m_sh.use_nodes = True
+        bs = m_sh.node_tree.nodes["Principled BSDF"]
+        bs.inputs["Base Color"].default_value = (0.015, 0.015, 0.025, 1.0)
+        bs.inputs["Roughness"].default_value = 0.88
+        if "Specular IOR Level" in bs.inputs:
+            bs.inputs["Specular IOR Level"].default_value = 0.05
+        for o in rigs["shadow"]["collection"].objects:
+            if o.type == "MESH":
+                o.data.materials.clear()
+                o.data.materials.append(m_sh)
+        print("TSUMAZI_V2: Tinted shadow attacker pure silhouette black!")
+
     # Warm sakura daylight / dusk grade matching @tsumazi showcase v2
     is_dusk = (SET_NAME == "sunset_station")
     scene.view_settings.view_transform = "Filmic"
@@ -181,14 +302,44 @@ def _tsumazi_v2_upgrade():
         tint_slot("sh_sage_l", (0.48, 0.64, 0.50), rough=0.58)
         tint_slot("sh_trim", (0.98, 0.97, 0.95), rough=0.45)
         tint_slot("sh_hedge", (0.34, 0.58, 0.28), rough=0.80)
-        # Slightly narrower sign (11.2m) + sakura trees pushed to x=±10.6 so ALL letters stay readable!
         add_uv_plane("sh_sign_board", ap("sign_shirahana.png"), (0.0, -9.78, 8.1), 11.2, 1.38, rough=0.48, emit=0.14)
         add_uv_plane("sh_doors_tex",  ap("tex_school_doors.png"), (0.0, -15.56, 3.25), 12.2, 6.2, rough=0.22, emit=0.16)
         add_uv_plane("sh_win_tex",    ap("tex_school_window.png"), (0.0, -15.56, 14.3), 9.4, 5.4, rough=0.18, emit=0.18)
         add_clock("sh_round_clock", ap("tex_clock_face.png"), (0.0, -15.50, 20.1), radius=2.38, depth=0.35, rim_rgb=(0.28, 0.44, 0.33))
         import_glb(ap("sakura_mystical.glb"), 13.5, (-10.6, -4.8, 0.0), 15)
         import_glb(ap("sakura_mystical.glb"), 13.5, (10.6, -4.8, 0.0), -25)
-        print("TSUMAZI_V2: Upgraded shirahana_school with multi-textures & GLB sakura trees!")
+
+        # Beat 0: Ren holds mobile showing Rose's AI photo!
+        if seg_idx == 0 and "ren" in rigs:
+            attach_phone_to_rig(rigs["ren"], ap("phone_photo_rose_ai.png"), side="Left")
+
+        # Beat 2: Smooth cinematic KISS animation (both walk in close, turn face-to-face, gently lean in!)
+        if seg_idx == 2 and "kuro" in rigs and "hana" in rigs:
+            fs, fe = scene.frame_start, max(scene.frame_start + 1, scene.frame_end)
+            def _kiss_anim(scn, *_):
+                u = (scn.frame_current - fs) / float(fe - fs)
+                t = max(0.0, min(1.0, (u - 0.10) / 0.58))
+                e = t * t * (3.0 - 2.0 * t)
+                rk = rigs["kuro"]["root"]
+                rh = rigs["hana"]["root"]
+                # Smoothly slide together facing each other cleanly without clipping heads
+                rk.location.x = -2.2 + 1.32 * e
+                rk.location.y = 0.0
+                rk.rotation_euler.z = math.radians(-12 - 66 * e)
+                rh.location.x = 2.2 - 1.32 * e
+                rh.location.y = 0.0
+                rh.rotation_euler.z = math.radians(12 + 66 * e)
+                # Gentle affectionate head/torso lean toward each other at the kiss peak
+                if "Torso" in rigs["kuro"]["joints"]:
+                    rigs["kuro"]["joints"]["Torso"].rotation_euler.x = math.radians(10 * e)
+                if "Torso" in rigs["hana"]["joints"]:
+                    rigs["hana"]["joints"]["Torso"].rotation_euler.x = math.radians(10 * e)
+                if "Head" in rigs["kuro"]["joints"]:
+                    rigs["kuro"]["joints"]["Head"].rotation_euler.z = math.radians(8 * e)
+                if "Head" in rigs["hana"]["joints"]:
+                    rigs["hana"]["joints"]["Head"].rotation_euler.z = math.radians(-8 * e)
+            bpy.app.handlers.frame_change_post.append(_kiss_anim)
+            print("TSUMAZI_V2: Registered smooth kissing animation handler for SEG 2!")
 
     elif SET_NAME == "suzukaze_street":
         for o in list(bpy.data.objects):
@@ -203,6 +354,11 @@ def _tsumazi_v2_upgrade():
         add_uv_plane("sz_noren_tex",  ap("tex_noren.png"), (1.4, -7.42, 4.95), 3.9, 2.15, rough=0.82)
         add_uv_plane("sz_shelf_tex",  ap("tex_tea_shelves.png"), (-3.6, -7.42, 3.05), 4.6, 3.15, rough=0.55, emit=0.12)
         import_glb(ap("japanese_wooden_house.glb"), 13.0, (-12.5, -14.0, 0.0), 22)
+        # Attach sculpted multi-petal white tulip bouquet in hand!
+        if seg_idx == 1 and "kuro" in rigs:
+            attach_tulips_to_rig(rigs["kuro"], side="Right")
+        elif "hana" in rigs:
+            attach_tulips_to_rig(rigs["hana"], side="Right")
 
     elif SET_NAME == "sunset_station":
         for o in list(bpy.data.objects):
@@ -214,6 +370,38 @@ def _tsumazi_v2_upgrade():
         add_uv_plane("ss_roof_corr", ap("tex_corrugated_roof.png"), (0.5, -2.0, 8.92), 12.8, 21.8, rot_deg=(180, 0, 0), rough=0.60)
         add_clock("ss_round_clock", ap("tex_clock_face.png"), (-1.4, -6.55, 7.6), radius=1.08, depth=0.26, rim_rgb=(0.24, 0.38, 0.30))
         add_uv_plane("ss_track1_sign", ap("sign_track1.png"), (2.0, -6.55, 7.65), 3.9, 1.0, rough=0.40, emit=0.45)
+
+        # Climax beat (shadow attacker pushes Rose onto tracks as the metro train rushes in!)
+        if "shadow" in rigs and "hana" in rigs:
+            t_root = bpy.data.objects.new("MetroTrainAnim", None); scene.collection.objects.link(t_root)
+            m_tw = bpy.data.materials.new("MTW"); m_tw.use_nodes = True; m_tw.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.94, 0.94, 0.96, 1.0)
+            m_ts = bpy.data.materials.new("MTS"); m_ts.use_nodes = True; m_ts.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.28, 0.50, 0.38, 1.0)
+            m_hl = bpy.data.materials.new("MTHL"); m_hl.use_nodes = True
+            em = m_hl.node_tree.nodes["Principled BSDF"]
+            em.inputs["Emission Color"].default_value = (1.0, 0.94, 0.72, 1.0)
+            em.inputs["Emission Strength"].default_value = 6.0
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 2.5)); tb = bpy.context.active_object; tb.scale = (5.0, 22.0, 5.2); tb.data.materials.append(m_tw); tb.parent = t_root
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 2.0)); ts = bpy.context.active_object; ts.scale = (5.12, 22.1, 0.7); ts.data.materials.append(m_ts); ts.parent = t_root
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 11.05, 1.6)); hl = bpy.context.active_object; hl.scale = (3.4, 0.15, 0.75); hl.data.materials.append(m_hl); hl.parent = t_root
+            t_root.location = Vector((-9.8, -32.0, 0.0))
+
+            fs, fe = scene.frame_start, max(scene.frame_start + 1, scene.frame_end)
+            def _push_climax(scn, *_):
+                u = max(0.0, min(1.0, (scn.frame_current - fs) / float(fe - fs)))
+                e = u * u * (3.0 - 2.0 * u)
+                # Shadow lunges forward and pushes Rose toward the tracks!
+                rsh = rigs["shadow"]["root"]
+                rh = rigs["hana"]["root"]
+                rsh.location.x = 0.2 - 2.2 * min(1.0, u * 1.6)
+                push_t = max(0.0, min(1.0, (u - 0.30) / 0.55))
+                pe = push_t * push_t
+                rh.location.x = -2.2 - 5.2 * pe
+                rh.location.z = max(-0.8, -0.8 * pe)
+                rh.rotation_euler.y = math.radians(-58 * pe)
+                # Metro train rushes straight through the tracks!
+                t_root.location.y = -34.0 + 36.0 * e
+            bpy.app.handlers.frame_change_post.append(_push_climax)
+            print("TSUMAZI_V2: Registered metro train & shadow push climax handler!")
 
 _tsumazi_v2_upgrade()
 # --- END_TSUMAZI_V2_MULTITEX_PATCH ---
@@ -232,4 +420,4 @@ if "TSUMAZI_V2_MULTITEX_PATCH" not in src:
         src += "\n" + PATCH_CODE
     with open(TARGET, "w", encoding="utf8") as f:
         f.write(src)
-    print("Patched blender_render.py with TSUMAZI_V2_MULTITEX_PATCH!")
+    print("Patched blender_render.py with TSUMAZI_V2_MULTITEX_PATCH v3!")
