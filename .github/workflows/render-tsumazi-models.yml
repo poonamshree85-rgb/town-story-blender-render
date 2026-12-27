@@ -29,7 +29,14 @@ jobs:
         with:
           path: ~/blender
           key: blender-linux-x64-v5
-      - name: Build exact @tsumazi cast, props, sets & render showcase
+      - name: Download user GLB models + AI textures from Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+          ls -lh ai_assets/
+      - name: Build exact AI-uniform cast, real GLB sets & render showcase
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
@@ -51,7 +58,6 @@ jobs:
               d.rectangle([x, y, x + tw, y + 34], fill=(0, 0, 0))
               d.text((x + 12, y + 9), os.path.basename(p), fill=(255, 225, 110))
           sheet.save("tsumazi_models_sheet.png")
-          print("Saved tsumazi_models_sheet.png", len(paths))
           '
       - name: Publish showcase PNGs to Release
         env:
@@ -60,5 +66,5 @@ jobs:
           gh release create "tzmodels-${{ github.run_id }}" \
             --repo "${{ github.repository }}" \
             tsumazi_models_sheet.png tsumazi_showcase/*.png \
-            --title "Exact @tsumazi Models & Sets Showcase" \
-            --notes "Shirahana High, Suzukaze Tea, Phone Photo, Tulips, Text Messages, Sunset Station, Daisy Clip"
+            --title "Ultimate @tsumazi AI + GLB Showcase" \
+            --notes "Real sakura GLB, Japanese house GLB, AI blazers/uniforms/ties/walls/ground/Rose portrait, enlarged mouths, pinky shade, un-mirrored phone texts"
