@@ -96,6 +96,7 @@ jobs:
           if [ "${{ inputs.use_anime_faces }}" = "true" ]; then
             python scripts/make_anime_faces.py
           fi
+          python scripts/build_tsumazi_exact.py
 
       - name: Prepare dynamic AI story & stage plan
         id: dyn
