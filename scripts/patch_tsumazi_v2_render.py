@@ -292,7 +292,62 @@ def _tsumazi_v2_upgrade():
     fill.data.color = (1.0, 0.91, 0.90) if not is_dusk else (1.0, 0.72, 0.78)
     fill.rotation_euler = (math.radians(78), 0, math.radians(180))
 
+
+    def build_surrounding_town(mode="school"):
+        m_wall = make_box_tex("tw_wall", ap("town_house_wall.png"), scale=0.14, rough=0.80, bump=0.05)
+        m_roof = make_box_tex("tw_roof", ap("town_roof_tiles.png"), scale=0.22, rough=0.65, bump=0.08)
+        m_road = make_box_tex("tw_road", ap("town_road_asphalt.png"), scale=0.12, rough=0.88, bump=0.04)
+
+        def add_townhouse(name, x, y, w=12.0, d=9.0, h=11.0, yaw=0.0):
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, h * 0.5), rotation=(0, 0, math.radians(yaw)))
+            b = bpy.context.active_object; b.name = name; b.scale = (w, d, h); b.data.materials.append(m_wall)
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(x, y, h + 1.4), rotation=(0, 0, math.radians(yaw)))
+            rf = bpy.context.active_object; rf.name = name + "_roof"; rf.scale = (w + 1.2, d + 1.2, 2.8); rf.data.materials.append(m_roof)
+
+        def add_vending(name, x, y, yaw=0.0):
+            if not os.path.exists(ap("vending_machine.png")):
+                return
+            root = bpy.data.objects.new(name, None); scene.collection.objects.link(root)
+            mv = bpy.data.materials.new(name + "_m"); mv.use_nodes = True
+            mv.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.86, 0.90, 0.87, 1.0)
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 2.1))
+            vb = bpy.context.active_object; vb.scale = (2.1, 1.3, 4.2); vb.data.materials.append(mv); vb.parent = root
+            bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0.67, 2.1), rotation=(math.radians(90), 0, math.radians(180)))
+            vf = bpy.context.active_object; vf.scale = (2.05, 4.1, 1.0)
+            vf.data.materials.append(make_uv_tex(name + "_f", ap("vending_machine.png"), rough=0.35, emit=0.18))
+            vf.parent = root
+            root.location = Vector((x, y, 0.0))
+            root.rotation_euler = (0, 0, math.radians(yaw))
+
+        def add_fence(name, x, y, length=12.0, h=3.2, yaw=0.0):
+            if not os.path.exists(ap("town_fence_wall.png")):
+                return
+            add_uv_plane(name, ap("town_fence_wall.png"), (x, y, h * 0.5), length, h, rot_deg=(90, 0, 180 + yaw), rough=0.78)
+
+        if mode == "school":
+            add_townhouse("tw_l1", -24.0, -16.0, 13.0, 10.0, 12.0, 0)
+            add_townhouse("tw_r1", 24.0, -16.0, 13.0, 10.0, 12.0, 0)
+            add_townhouse("tw_l2", -34.0, -6.0, 11.0, 11.0, 10.5, 90)
+            add_townhouse("tw_r2", 34.0, -6.0, 11.0, 11.0, 10.5, -90)
+            add_fence("tw_fl", -17.5, -9.2, 11.0, 3.0, 0)
+            add_fence("tw_fr", 17.5, -9.2, 11.0, 3.0, 0)
+            add_vending("tw_vm_sch", 13.2, -8.8, -8)
+        elif mode == "street":
+            if os.path.exists(ap("town_shop_fronts.png")):
+                add_uv_plane("tw_shops_l", ap("town_shop_fronts.png"), (-16.5, -8.4, 5.2), 18.0, 10.4, rot_deg=(90, 0, 180), rough=0.68, emit=0.12)
+                add_uv_plane("tw_shops_r", ap("town_shop_fronts.png"), (16.5, -8.4, 5.2), 18.0, 10.4, rot_deg=(90, 0, 180), rough=0.68, emit=0.12)
+            add_townhouse("tw_st_l", -16.5, -13.5, 18.0, 10.0, 11.2, 0)
+            add_townhouse("tw_st_r", 16.5, -13.5, 18.0, 10.0, 11.2, 0)
+            add_townhouse("tw_st_far", 0.0, -28.0, 42.0, 12.0, 14.0, 0)
+            add_vending("tw_vm_st", 8.8, -7.2, -10)
+            bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0.0, 10.0, 0.02))
+            rd = bpy.context.active_object; rd.scale = (80.0, 10.0, 1.0); rd.data.materials.append(m_road)
+        elif mode == "station":
+            add_townhouse("tw_ss_l", -26.0, -24.0, 16.0, 12.0, 12.0, 0)
+            add_townhouse("tw_ss_r", 26.0, -22.0, 16.0, 12.0, 13.0, 0)
+
     if SET_NAME == "shirahana_school":
+        build_surrounding_town("school")
         for o in list(bpy.data.objects):
             if "sh_sakura_trees" in o.name or o.type == "FONT":
                 bpy.data.objects.remove(o, do_unlink=True)
@@ -342,6 +397,7 @@ def _tsumazi_v2_upgrade():
             print("TSUMAZI_V2: Registered smooth kissing animation handler for SEG 2!")
 
     elif SET_NAME == "suzukaze_street":
+        build_surrounding_town("street")
         for o in list(bpy.data.objects):
             if o.type == "FONT":
                 bpy.data.objects.remove(o, do_unlink=True)
@@ -357,10 +413,13 @@ def _tsumazi_v2_upgrade():
         # Attach sculpted multi-petal white tulip bouquet in hand!
         if seg_idx == 1 and "kuro" in rigs:
             attach_tulips_to_rig(rigs["kuro"], side="Right")
+        elif seg_idx == 3 and "kuro" in rigs:
+            attach_phone_to_rig(rigs["kuro"], os.path.join(prop_dir, "phone_texts.png"), side="Left")
         elif "hana" in rigs:
             attach_tulips_to_rig(rigs["hana"], side="Right")
 
     elif SET_NAME == "sunset_station":
+        build_surrounding_town("station")
         for o in list(bpy.data.objects):
             if o.type == "FONT":
                 bpy.data.objects.remove(o, do_unlink=True)
