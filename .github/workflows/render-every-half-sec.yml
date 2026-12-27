@@ -193,6 +193,8 @@ jobs:
         with:
           pattern: hs-seg-*
           path: segs_dl
+      - name: Install Pillow
+        run: pip install pillow
       - name: Collect all 0.5s frames chronologically & build HD contact sheets
         run: |
           python3 - <<'PY'
