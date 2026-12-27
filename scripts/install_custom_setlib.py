@@ -435,7 +435,7 @@ def build(rng, lk):
     PT = Batch("sh_petals")
     for _ in range(38):
         PT.box((rng.uniform(-14, 14), rng.uniform(-8, 6), 0.02),
-               (0.28, 0.18, 0.02), rng.choice((p1, p3)), rot=(0, 0, rng.uniform(0, 3.14)))
+               (0.28, 0.18, 0.02), rng.choice((p1, p3)))
     PT.build()
 '''
 
