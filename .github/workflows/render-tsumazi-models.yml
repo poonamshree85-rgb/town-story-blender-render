@@ -1,0 +1,64 @@
+name: Render Exact @tsumazi Models & Sets Showcase
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  showcase:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+      - name: Install Python packages
+        run: pip install -r upstream/requirements.txt
+      - name: Cache Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+      - name: Build exact @tsumazi cast, props, sets & render showcase
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          python scripts/install_custom_setlib.py
+          python scripts/build_tsumazi_exact.py
+          python scripts/build_tsumazi_props_and_sets.py
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_tsumazi_showcase.py
+          python3 -c '
+          import glob, os
+          from PIL import Image, ImageDraw
+          paths = sorted(glob.glob("tsumazi_showcase/*.png"))
+          tw, th = 540, 960
+          sheet = Image.new("RGB", (tw * 2, th * 2), (16, 16, 22))
+          d = ImageDraw.Draw(sheet)
+          for i, p in enumerate(paths[:4]):
+              im = Image.open(p).convert("RGB").resize((tw, th), Image.LANCZOS)
+              x, y = (i % 2) * tw, (i // 2) * th
+              sheet.paste(im, (x, y))
+              d.rectangle([x, y, x + tw, y + 34], fill=(0, 0, 0))
+              d.text((x + 12, y + 9), os.path.basename(p), fill=(255, 225, 110))
+          sheet.save("tsumazi_models_sheet.png")
+          print("Saved tsumazi_models_sheet.png", len(paths))
+          '
+      - name: Publish showcase PNGs to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "tzmodels-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
+            tsumazi_models_sheet.png tsumazi_showcase/*.png \
+            --title "Exact @tsumazi Models & Sets Showcase" \
+            --notes "Shirahana High, Suzukaze Tea, Phone Photo, Tulips, Text Messages, Sunset Station, Daisy Clip"
