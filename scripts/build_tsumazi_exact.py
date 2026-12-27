@@ -166,3 +166,21 @@ for name, mode, tex_fn, hair_src, tint, eye_file, add_ears in (
     with open(os.path.join(out_dir, "avatar.json"), "w") as f:
         json.dump(dict(name=name, rig="R6", height=1.0, parts=parts, accessories=accs), f)
     print(f"Built AI-uniform @tsumazi avatar {name} ({tex_fn}, eyes={eye_file})")
+
+
+for dst_n, src_n in (
+    ("neutral.png", "kuro_eyes.png"),
+    ("talk.png", "kuro_eyes.png"),
+    ("deadpan.png", "kuro_eyes.png"),
+    ("side_eye.png", "kuro_eyes.png"),
+    ("smug.png", "ren_eyes.png"),
+    ("grin.png", "ren_eyes.png"),
+    ("happy.png", "hana_happy.png"),
+    ("blush_smile.png", "hana_happy.png"),
+    ("shy.png", "hana_happy.png"),
+    ("love.png", "hana_eyes.png"),
+):
+    sp = os.path.join(AI_DIR, src_n)
+    if os.path.exists(sp):
+        shutil.copyfile(sp, os.path.join(GEN_FACES, dst_n))
+print("Overwrote generated/faces/ with exact dark smoky @tsumazi eyes!")
