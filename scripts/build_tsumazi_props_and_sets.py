@@ -232,3 +232,21 @@ for name, meta, code in (
     with open(os.path.join(SETLIB, f"{name}.py"), "w", encoding="utf8") as f:
         f.write(code)
     print(f"Installed setlib/{name}.py + {name}.json")
+
+
+PHONE_TEXTS_JSON = {
+    "use": "Clean dark void world displaying full-screen un-mirrored mobile chat messages ('bro · 7 messages · not read')",
+    "look": "dusk", "surface": "concrete", "ambience": ["amb_street", 0],
+    "stage": [-6, -2, 6, 4], "lanes": [], "spots": [],
+}
+PHONE_TEXTS_PY = r"""#phone_texts: clean dark void backdrop for mobile chat screen beat.#
+from sets import plane, mat
+
+def build(rng, lk):
+    plane("pt_floor", -50, -50, 50, 50, -10.0, mat("pt_bg", "#080910", 1.0))
+"""
+with open(os.path.join(SETLIB, "phone_texts.json"), "w", encoding="utf8") as f:
+    json.dump(PHONE_TEXTS_JSON, f, indent=2)
+with open(os.path.join(SETLIB, "phone_texts.py"), "w", encoding="utf8") as f:
+    f.write(PHONE_TEXTS_PY)
+print("Installed setlib/phone_texts.py + phone_texts.json")
