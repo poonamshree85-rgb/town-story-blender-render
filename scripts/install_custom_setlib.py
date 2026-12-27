@@ -377,11 +377,6 @@ def build(rng, lk):
     SH.box((0, -15.62, 14.3), (8.8, 0.16, 0.22), trim)
 
     # Round green-trimmed school clock above the 2nd-floor window
-    SH.cone((0, -15.85, 20.3), 2.55, 2.55, 0.4, sage, 24)     # flat disc rotated below if needed
-    SH.box((0, -15.85, 20.3), (4.6, 0.35, 4.6), sage)
-    SH.box((0, -15.65, 20.3), (3.85, 0.2, 3.85), trim)
-    SH.box((0, -15.52, 20.95), (0.2, 0.1, 1.4), dark)         # minute hand
-    SH.box((0.55, -15.52, 20.3), (1.15, 0.1, 0.2), dark)      # hour hand
 
     # Sage signboard backing
     SH.box((0, -10.0, 8.1), (13.4, 0.35, 1.45), sage)
