@@ -157,9 +157,6 @@ def build(rng, lk):
     # Main tea shop facade on -y
     B.box((0, -10.5, 6.2), (16.5, 5.0, 12.4), cream)
     B.box((0, -7.9, 6.8), (11.5, 0.4, 1.5), sage)           # signboard
-    B.box((0, -7.75, 5.2), (3.6, 0.14, 1.9), sage)          # noren curtain
-    for sx in (-1.2, 0.0, 1.2):
-        B.box((sx, -7.65, 5.2), (0.08, 0.14, 1.9), cream)
     # Glowing white paper lanterns
     for lx in (-4.8, -2.5, 2.5, 4.8):
         B.cone((lx, -7.4, 5.1), 0.42, 0.42, 1.0, lan, 12)
@@ -217,8 +214,6 @@ def build(rng, lk):
     P.box((-10.2, -16.0, 1.8), (5.3, 22.1, 0.6), sage)     # sage stripe
     P.box((-7.55, -16.0, 2.8), (0.15, 16.0, 1.6), win_g)
     # Station clock hanging from canopy
-    P.box((0.0, -7.0, 7.6), (2.2, 0.4, 2.2), white)
-    P.box((0.0, -6.78, 7.6), (1.8, 0.1, 1.8), emit_mat("ss_clk", "#fff8e8", 1.2))
     # Sage station benches
     for by in (-6.5, 1.5):
         P.box((3.2, by, 1.0), (1.6, 4.2, 0.2), sage)
