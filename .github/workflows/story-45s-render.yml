@@ -84,6 +84,14 @@ jobs:
           done
           python -c 'from pathlib import Path; from kokoro_onnx import Kokoro; p = Path.home() / ".cache/kokoro"; Kokoro(str(p / "kokoro-v1.0.onnx"), str(p / "voices-v1.0.bin")); print("Offline voice engine ready")'
 
+      - name: Download @tsumazi v2 AI + GLB pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+          ls -lh ai_assets/
+
       - name: Build custom cast via ROBLOX_API_KEY & apply faces2
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
@@ -97,6 +105,7 @@ jobs:
             python scripts/make_anime_faces.py
           fi
           python scripts/build_tsumazi_exact.py
+          python scripts/build_tsumazi_props_and_sets.py
 
       - name: Prepare dynamic AI story & stage plan
         id: dyn
@@ -155,7 +164,9 @@ jobs:
           sparse-checkout: |
             scripts/patch_overhead_tags.py
             scripts/patch_sakura_park.py
+            scripts/build_tsumazi_props_and_sets.py
             scripts/patch_tsumazi_props.py
+            scripts/patch_tsumazi_v2_render.py
 
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
@@ -203,16 +214,26 @@ jobs:
           name: prepared-story-clip
           path: prepared
 
+      - name: Download @tsumazi v2 AI + GLB pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+
       - name: Render segment ${{ matrix.seg }} with Blender EEVEE
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
+          TSUMAZI_AI_DIR: "${{ github.workspace }}/ai_assets"
         run: |
           CLIP="${{ needs.prepare.outputs.clip_name }}"
           cp -r prepared/upstream/* upstream/
           python scripts/install_custom_setlib.py
           python scripts/patch_overhead_tags.py
           python scripts/patch_sakura_park.py
+          python scripts/build_tsumazi_props_and_sets.py
           python scripts/patch_tsumazi_props.py
+          python scripts/patch_tsumazi_v2_render.py
           export BLENDER="$HOME/blender/blender"
           cd upstream
           SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 540x960 --samples 6 --sheet-only --out "bounce/clips/$CLIP/segs/${{ matrix.seg }}"
@@ -233,7 +254,9 @@ jobs:
           sparse-checkout: |
             scripts/patch_overhead_tags.py
             scripts/patch_sakura_park.py
+            scripts/build_tsumazi_props_and_sets.py
             scripts/patch_tsumazi_props.py
+            scripts/patch_tsumazi_v2_render.py
 
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
