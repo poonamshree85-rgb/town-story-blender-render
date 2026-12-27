@@ -140,7 +140,7 @@ SUZUKAZE_JSON = {
     "look": "day", "surface": "concrete", "ambience": ["amb_street", 32],
     "stage": [-10, -3, 10, 5], "lanes": [], "spots": [],
 }
-SUZUKAZE_PY = r"""\"\"\"suzukaze_street: exact @tsumazi Japanese tea & flower street (frames #3, #4, #8).\"\"\"
+SUZUKAZE_PY = r"""#suzukaze_street: exact @tsumazi Japanese tea & flower street (frames #3, #4, #8).#
 import math
 import sets_school as K
 from sets import Batch, mat, emit_mat, plane, _noise_mat
@@ -189,7 +189,7 @@ SUNSET_STATION_JSON = {
     "look": "dusk", "surface": "concrete", "ambience": ["amb_street", 32],
     "stage": [-10, -3, 10, 5], "lanes": [], "spots": [],
 }
-SUNSET_STATION_PY = r"""\"\"\"sunset_station: exact @tsumazi golden-hour train station platform (frame #15).\"\"\"
+SUNSET_STATION_PY = r"""#sunset_station: exact @tsumazi golden-hour train station platform (frame #15).#
 import math
 import sets_school as K
 from sets import Batch, mat, emit_mat, plane, _noise_mat
