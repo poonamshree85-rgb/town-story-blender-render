@@ -297,3 +297,150 @@ if os.path.exists(pg_json):
     d["look"] = "day"
     json.dump(d, open(pg_json, "w", encoding="utf8"), indent=2)
     print("Patched playground.json look -> day")
+
+
+"""Exact @tsumazi SHIRAHANA HIGH SCHOOL setlib + exact 3 uniform characters builder (staged for push)."""
+
+SHIRAHANA_JSON = {
+    "use": "Exact Shirahana High School cream-and-sage entrance with sakura trees, courtyard bench, flowers, clock, and pastel daylight",
+    "look": "day",
+    "surface": "concrete",
+    "ambience": ["amb_park", 32],
+    "stage": [-12, -4, 12, 6],
+    "lanes": [[-40, -10, 40, -10]],
+    "spots": [[-10, -6, 20], [10, -6, -20]],
+}
+
+SHIRAHANA_PY = r'''"""shirahana_school: exact @tsumazi Shirahana High School courtyard built with town-story-engine native builders."""
+import math
+import sets as S
+import sets_school as K
+from sets import Batch, mat, emit_mat, plane, _noise_mat, lowpoly_pine
+
+
+def _sakura_tree(B, x, y, s, p1, p2, p3, trunk, rng):
+    """Lush layered pink cherry-blossom tree matching @tsumazi start_hd.png & f_05.png."""
+    B.cone((x, y, 0.0), 0.72 * s, 0.48 * s, 5.2 * s, trunk, 7)
+    # Angled main branches reaching inward to frame the shot
+    for bx, by, bz, br in ((-1.8, 0.6, 5.4, 2.8), (1.9, -0.4, 5.8, 2.7), (0.2, 0.8, 6.9, 3.2), (-0.8, -0.8, 6.2, 2.5)):
+        cx, cy, cz = x + bx * s, y + by * s, bz * s
+        for k in range(5):
+            ox = rng.uniform(-1.3, 1.3) * s
+            oy = rng.uniform(-1.1, 1.1) * s
+            oz = rng.uniform(-0.8, 1.2) * s
+            r = rng.uniform(1.15, 2.1) * s
+            col = rng.choice((p1, p2, p3))
+            B.cone((cx + ox, cy + oy, cz + oz), r, r * 0.65, 1.15 * s, col, 8, rng.uniform(0, 1))
+            B.cone((cx + ox, cy + oy, cz + oz + 1.1 * s), r * 0.68, r * 0.15, 0.85 * s, col, 8, rng.uniform(0, 1))
+
+
+def build(rng, lk):
+    # Warm cream/beige courtyard floor matching @tsumazi start_hd.png
+    court_mat = _noise_mat("sh_court", "#f0e9dc", "#e2d9c8", scale=22.0, rough=0.80, speck="#cbbda6", bump=0.06)
+    plane("sh_court", -600, -600, 600, 600, 0.0, court_mat)
+
+    cream = _noise_mat("sh_cream", "#f4efe3", "#eae3d4", scale=18.0, rough=0.82, bump=0.04)
+    sage = mat("sh_sage", "#5c7d63", 0.62)
+    sage_l = mat("sh_sage_l", "#8aa88e", 0.60)
+    trim = mat("sh_trim", "#faf8f4", 0.45)
+    glass = mat("sh_glass", "#6fa2bf", 0.14, spec=0.85)
+    glass_d = mat("sh_glass_d", "#48748f", 0.18, spec=0.75)
+    dark = mat("sh_dark", "#242c29", 0.55)
+    wood_b = _noise_mat("sh_bench_w", "#e5b87c", "#cfa063", scale=16.0, rough=0.58, bump=0.04)
+    hedge = mat("sh_hedge", "#6ca156", 0.82)
+
+    # Cream Japanese High School building positioned cleanly behind actors on -y
+    SH = Batch("sh_building")
+    SH.box((0, -20.5, 11.5), (42.0, 9.0, 23.0), cream)        # main facade body
+    SH.box((0, -15.8, 10.6), (18.5, 0.4, 0.9), sage)          # mid-floor sage stripe
+    SH.box((0, -13.2, 8.9), (19.0, 6.2, 0.7), cream)          # portico awning deck
+    SH.box((0, -10.1, 9.1), (19.2, 0.6, 0.55), sage)          # portico front sage trim
+    SH.box((0, -10.1, 9.55), (19.2, 0.65, 0.35), trim)        # white crown strip
+
+    # 4 crisp white portico columns framing the entrance
+    for cx in (-8.2, -2.9, 2.9, 8.2):
+        SH.box((cx, -10.5, 4.4), (0.95, 0.95, 8.8), trim)
+        SH.box((cx, -10.5, 0.25), (1.3, 1.3, 0.5), sage_l)
+
+    # Recessed blue-tinted sliding entrance doors behind portico
+    SH.box((0, -15.9, 3.3), (12.4, 0.25, 6.6), trim)
+    for dx in (-4.4, -1.5, 1.5, 4.4):
+        SH.box((dx, -15.72, 3.2), (2.4, 0.14, 5.8), glass)
+    for mx in (-3.0, 0.0, 3.0):
+        SH.box((mx, -15.65, 3.2), (0.28, 0.18, 6.2), trim)
+
+    # Large 6-pane white-framed 2nd-floor window centered above signboard
+    SH.box((0, -15.9, 14.3), (9.4, 0.3, 5.4), trim)
+    SH.box((0, -15.72, 14.3), (8.6, 0.12, 4.6), mat("sh_win_up", "#c6deeb", 0.12, spec=0.9))
+    for wx in (-1.45, 1.45):
+        SH.box((wx, -15.62, 14.3), (0.22, 0.16, 4.8), trim)
+    SH.box((0, -15.62, 14.3), (8.8, 0.16, 0.22), trim)
+
+    # Round green-trimmed school clock above the 2nd-floor window
+    SH.cone((0, -15.85, 20.3), 2.55, 2.55, 0.4, sage, 24)     # flat disc rotated below if needed
+    SH.box((0, -15.85, 20.3), (4.6, 0.35, 4.6), sage)
+    SH.box((0, -15.65, 20.3), (3.85, 0.2, 3.85), trim)
+    SH.box((0, -15.52, 20.95), (0.2, 0.1, 1.4), dark)         # minute hand
+    SH.box((0.55, -15.52, 20.3), (1.15, 0.1, 0.2), dark)      # hour hand
+
+    # Sage signboard backing
+    SH.box((0, -10.0, 8.1), (13.4, 0.35, 1.45), sage)
+    SH.box((0, -9.92, 8.85), (13.7, 0.4, 0.15), trim)
+    SH.box((0, -9.92, 7.35), (13.7, 0.4, 0.15), trim)
+
+    # Low green hedges flanking courtyard background
+    SH.box((-16.5, -10.5, 1.25), (10.0, 2.2, 2.5), hedge)
+    SH.box((16.5, -10.5, 1.25), (10.0, 2.2, 2.5), hedge)
+    SH.build()
+
+    # Exact forward-facing white text on sage signboard (rot 90,0,180 faces +y camera!)
+    K.text("SHIRAHANA HIGH SCHOOL", (0, -9.76, 8.1), 0.72, "#f8faf7",
+           rot=(math.radians(90), 0, math.radians(180)), extrude=0.05)
+
+    # Cute wooden bench with sage-green legs on left/right courtyard (matching f_05.png)
+    BN = Batch("sh_benches")
+    for bx in (-11.5, 11.5):
+        BN.box((bx, -3.5, 1.15), (6.5, 1.9, 0.22), wood_b)
+        BN.box((bx, -4.3, 2.05), (6.5, 0.22, 1.1), wood_b)
+        for lx in (-2.6, 2.6):
+            BN.box((bx + lx, -3.5, 0.56), (0.35, 1.6, 1.12), sage)
+    BN.build()
+
+    # Low foreground flower clumps (soft pastel white/yellow/lavender like f_05.png!)
+    f_white = mat("sh_fw", "#fcfaf5", 0.65)
+    f_yellow = mat("sh_fy", "#f5d76e", 0.65)
+    f_lav = mat("sh_fl", "#c3a6e8", 0.65)
+    f_leaf = mat("sh_leaf", "#4ea854", 0.78)
+    FL = Batch("sh_flowers")
+    for cx, cy in ((-8.5, 4.2), (8.5, 4.2), (-13.0, -5.5), (13.0, -5.5)):
+        for _ in range(10):
+            fx, fy = cx + rng.uniform(-2.0, 2.0), cy + rng.uniform(-0.8, 0.8)
+            FL.cone((fx, fy, 0.0), 0.14, 0.08, 0.65, f_leaf, 5)
+            FL.cone((fx, fy, 0.62), 0.30, 0.08, 0.24, rng.choice((f_white, f_yellow, f_lav)), 6)
+    FL.build()
+
+    # Lush pink cherry-blossom (sakura) trees framing left & right edges just like start_hd.png!
+    p1 = mat("sh_sak1", "#f4a5be", 0.70)
+    p2 = mat("sh_sak2", "#e884a4", 0.72)
+    p3 = mat("sh_sak3", "#ffd0e0", 0.68)
+    trunk = mat("sh_trunk", "#4a3832", 0.90)
+    TK = Batch("sh_sakura_trees")
+    _sakura_tree(TK, -11.5, -5.0, 1.25, p1, p2, p3, trunk, rng)
+    _sakura_tree(TK, 11.5, -5.0, 1.25, p1, p2, p3, trunk, rng)
+    _sakura_tree(TK, -18.0, -14.0, 1.45, p1, p2, p3, trunk, rng)
+    _sakura_tree(TK, 18.0, -14.0, 1.45, p1, p2, p3, trunk, rng)
+    TK.build()
+
+    # Soft bright scattered fallen sakura petals on courtyard floor
+    PT = Batch("sh_petals")
+    for _ in range(38):
+        PT.box((rng.uniform(-14, 14), rng.uniform(-8, 6), 0.02),
+               (0.28, 0.18, 0.02), rng.choice((p1, p3)), rot=(0, 0, rng.uniform(0, 3.14)))
+    PT.build()
+'''
+
+with open(os.path.join(SETLIB_DIR, "shirahana_school.json"), "w", encoding="utf8") as f:
+    json.dump(SHIRAHANA_JSON, f, indent=2)
+with open(os.path.join(SETLIB_DIR, "shirahana_school.py"), "w", encoding="utf8") as f:
+    f.write(SHIRAHANA_PY)
+print("Installed setlib/shirahana_school.py + shirahana_school.json")
