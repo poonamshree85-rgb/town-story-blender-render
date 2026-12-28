@@ -40,6 +40,8 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
+          BPY=$(ls ~/blender/*/python/bin/python3* | head -n 1)
+          "$BPY" -m pip install -q pillow
           xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_yandere_all_in_one.py
       - name: Publish single all-in-one PNG to Release
         env:
