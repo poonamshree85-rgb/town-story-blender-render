@@ -1,0 +1,46 @@
+name: Render 300 Yandere Frames In 5 Sheets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render300:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+      - name: Download all assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+      - name: Render 300 frames -> 5 PNG sheets
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          BPY=$(ls ~/blender/*/python/bin/python3* | head -n 1)
+          "$BPY" -m pip install -q pillow numpy
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_yandere_300_frames.py
+          ls -lh yandere_300_sheet_*.png
+      - name: Publish 5 sheets to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "yandere-300-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
+            yandere_300_sheet_*.png \
+            --title "Yandere 300 Frames (5 Sheets · 90s Story)" \
+            --notes "300 animated frames across 5 PNG sheets (60 frames each): hinged walnut closet doors, in-hand Wife phone, black stalker mask, Rose red bow & pink headphones, moody warm lighting"
