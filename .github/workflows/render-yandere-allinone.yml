@@ -1,0 +1,52 @@
+name: Render Yandere All Frames In One Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  allinone:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone town-story-engine
+        run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'upstream/requirements.txt'
+      - name: Install Python deps
+        run: pip install -r upstream/requirements.txt pillow
+      - name: Cache Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+      - name: Download all assets (Yandere + eyes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+          ls -lh ai_assets/yandere_*
+      - name: Render ALL 12 frames into ONE PNG
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_yandere_all_in_one.py
+      - name: Publish single all-in-one PNG to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "yandere-allinone-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
+            yandere_all_frames_one_image.png \
+            --title "Yandere All 12 Frames In One Image" \
+            --notes "All 12 beats of Two Yanderes Fall in Love in one single PNG"
