@@ -250,3 +250,36 @@ with open(os.path.join(SETLIB, "phone_texts.json"), "w", encoding="utf8") as f:
 with open(os.path.join(SETLIB, "phone_texts.py"), "w", encoding="utf8") as f:
     f.write(PHONE_TEXTS_PY)
 print("Installed setlib/phone_texts.py + phone_texts.json")
+
+
+YANDERE_CLOSET_JSON = {
+    "use": "Warm walnut wooden walk-in closet with hanging chunky knit sweaters, top shelf, pink album & hinged doors",
+    "look": "day", "surface": "wood", "ambience": ["amb_room", 22],
+    "stage": [-6, -2, 6, 4], "lanes": [], "spots": [],
+}
+YANDERE_CLOSET_PY = r"""#yandere_closet: warm walnut walk-in closet.#
+from sets import plane, mat
+
+def build(rng, lk):
+    plane("yc_floor", -40, -40, 40, 40, 0.0, mat("yc_wood", "#5a3a26", 0.58))
+"""
+YANDERE_BEDROOM_JSON = {
+    "use": "Cozy dusty-pink floral Japanese bedroom with dark walnut floor, lilac rug, fairy lights & red-bow hidden camera",
+    "look": "day", "surface": "wood", "ambience": ["amb_room", 22],
+    "stage": [-6, -2, 6, 4], "lanes": [], "spots": [],
+}
+YANDERE_BEDROOM_PY = r"""#yandere_bedroom: cozy dusty-pink floral bedroom.#
+from sets import plane, mat
+
+def build(rng, lk):
+    plane("yb_floor", -40, -40, 40, 40, 0.0, mat("yb_wood", "#5a3a26", 0.58))
+"""
+for sn, meta, code in (
+    ("yandere_closet", YANDERE_CLOSET_JSON, YANDERE_CLOSET_PY),
+    ("yandere_bedroom", YANDERE_BEDROOM_JSON, YANDERE_BEDROOM_PY),
+):
+    with open(os.path.join(SETLIB, f"{sn}.json"), "w", encoding="utf8") as f:
+        json.dump(meta, f, indent=2)
+    with open(os.path.join(SETLIB, f"{sn}.py"), "w", encoding="utf8") as f:
+        f.write(code)
+    print(f"Installed setlib/{sn}.py + {sn}.json")
