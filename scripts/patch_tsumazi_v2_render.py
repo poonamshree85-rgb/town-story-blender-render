@@ -237,6 +237,107 @@ def _tsumazi_v2_upgrade():
         broot.rotation_euler = (math.radians(16), math.radians(12 if side == "Right" else -12), math.radians(-10))
 
     # Full-screen dark-mode mobile chat screen beat ("bro · 7 messages · not read")!
+
+    # --- YANDERE NATIVE 24fps SET & PROP UPGRADE ---
+    if SET_NAME in ("yandere_closet", "yandere_bedroom"):
+        def _ymat(n, rgba, rough=0.58, emit=0.0):
+            m = bpy.data.materials.new(n); m.use_nodes = True
+            bs = m.node_tree.nodes["Principled BSDF"]
+            bs.inputs["Base Color"].default_value = (*rgba, 1.0)
+            bs.inputs["Roughness"].default_value = rough
+            if emit > 0:
+                bs.inputs["Emission Color"].default_value = (*rgba, 1.0)
+                bs.inputs["Emission Strength"].default_value = emit
+            return m
+
+        # Bright cozy warm-amber lighting so navy hoodie, pink sweater & dark eyes pop!
+        scene.view_settings.view_transform = "Filmic"
+        scene.view_settings.look = "Medium High Contrast"
+        scene.view_settings.exposure = 0.28
+        w = bpy.data.worlds.new("YW"); scene.world = w; w.use_nodes = True
+        w.node_tree.nodes["Background"].inputs[0].default_value = (0.14, 0.09, 0.08, 1.0) if SET_NAME == "yandere_closet" else (0.24, 0.14, 0.20, 1.0)
+        bpy.ops.object.light_add(type="AREA", location=(0, 9.2, 6.8))
+        fl = bpy.context.active_object; fl.data.energy = 195.0; fl.data.size = 10.0
+        fl.data.color = (1.0, 0.90, 0.84) if SET_NAME == "yandere_closet" else (1.0, 0.84, 0.92)
+        fl.rotation_euler = (math.radians(74), 0, math.radians(180))
+
+        # Floor + walls
+        patch_slot("yc_wood", ap("yandere_wood_floor.png"), scale=0.14, rough=0.55)
+        patch_slot("yb_wood", ap("yandere_wood_floor.png"), scale=0.14, rough=0.55)
+        if SET_NAME == "yandere_closet":
+            add_uv_plane("ycl_bg", ap("yandere_closet_sweaters.png"), (0, -4.5, 5.2), 14.0, 10.4, rough=0.62, emit=0.22)
+            add_uv_plane("ycl_sl", ap("yandere_wood_floor.png"), (-7.0, 0.0, 5.2), 10.0, 10.4, rot_deg=(90, 0, 90))
+            add_uv_plane("ycl_sr", ap("yandere_wood_floor.png"), (7.0, 0.0, 5.2), 10.0, 10.4, rot_deg=(90, 0, -90))
+            # Top walnut shelf + BIG pink red-ribbon photo album!
+            mw = _ymat("YSh", (0.30, 0.18, 0.11), 0.58)
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -3.5, 5.9))
+            sh = bpy.context.active_object; sh.scale = (11.5, 2.0, 0.28); sh.data.materials.append(mw)
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(1.8, -3.2, 6.32), rotation=(0, 0, math.radians(-8)))
+            alb = bpy.context.active_object; alb.scale = (2.1, 1.45, 0.45); alb.data.materials.append(_ymat("YAlbP", (0.94, 0.36, 0.52), 0.45))
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(1.8, -3.2, 6.32), rotation=(0, 0, math.radians(-8)))
+            rib = bpy.context.active_object; rib.scale = (0.30, 1.54, 0.52); rib.data.materials.append(_ymat("YAlbR", (0.88, 0.10, 0.16), 0.30))
+            # 3D hinged walnut closet doors + brass knobs
+            mk = _ymat("YKnob", (0.90, 0.76, 0.38), 0.22)
+            for sx, side_x in ((-1, -4.8), (1, 4.8)):
+                piv = bpy.data.objects.new("YDoorPiv", None); scene.collection.objects.link(piv)
+                piv.location = Vector((side_x, 0.8, 0.0))
+                piv.rotation_euler = (0, 0, math.radians(sx * 54))
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
+                dr = bpy.context.active_object; dr.scale = (2.8, 0.22, 9.2); dr.data.materials.append(mw); dr.parent = piv
+                dr.location = Vector((-sx * 1.4, 0.0, 4.6))
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.18, location=(0, 0, 0))
+                kn = bpy.context.active_object; kn.data.materials.append(mk); kn.parent = piv; kn.location = Vector((-sx * 2.35, 0.20, 4.2))
+        else:
+            add_uv_plane("ybd_bg", ap("yandere_pink_wallpaper.png"), (0, -4.5, 5.2), 18.0, 10.4, rough=0.65, emit=0.24)
+            add_uv_plane("ybd_sl", ap("yandere_pink_wallpaper.png"), (-9.0, 0.0, 5.2), 14.0, 10.4, rot_deg=(90, 0, 90), emit=0.14)
+            add_uv_plane("ybd_sr", ap("yandere_pink_wallpaper.png"), (9.0, 0.0, 5.2), 14.0, 10.4, rot_deg=(90, 0, -90), emit=0.14)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=4.0, depth=0.08, location=(0, 0.0, 0.04))
+            bpy.context.active_object.data.materials.append(_ymat("YRug", (0.76, 0.60, 0.76), 0.90))
+            # Mounted red-bow hidden camera + warm fairy lights
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(3.2, -4.0, 6.6))
+            bpy.context.active_object.scale = (1.15, 0.38, 0.78); bpy.context.active_object.data.materials.append(_ymat("YCamW", (0.96, 0.94, 0.92), 0.45))
+            bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.25, depth=0.22, location=(3.2, -3.78, 6.6), rotation=(math.radians(90), 0, 0))
+            bpy.context.active_object.data.materials.append(_ymat("YCamB", (0.04, 0.04, 0.06), 0.25))
+            for sx in (-1, 1):
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(3.2 + sx * 0.48, -3.90, 7.08), rotation=(0, math.radians(sx * 18), 0))
+                bpy.context.active_object.scale = (0.62, 0.16, 0.38); bpy.context.active_object.data.materials.append(_ymat(f"YCamBow{sx}", (0.88, 0.14, 0.20), 0.40))
+            for fx in (-5.0, -3.2, -1.4, 0.4, 2.2, 4.0):
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.14, location=(fx, -4.2, 7.6))
+                bpy.context.active_object.data.materials.append(_ymat(f"YFr{fx}", (1.0, 0.92, 0.72), 0.2, emit=4.0))
+
+        # Character accessories (black mask, red bow + pink headphones, police caps)
+        for aname, r in rigs.items():
+            if aname == "stalker":
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
+                mk = bpy.context.active_object; mk.scale = (1.16, 0.25, 0.50); mk.data.materials.append(_ymat("YMask", (0.04, 0.04, 0.06), 0.85))
+                mk.parent = r["joints"]["Head"] if "Head" in r["joints"] else r["root"]
+                mk.location = Vector((0.0, 0.56, -0.18)) if "Head" in r["joints"] else Vector((0.0, 0.58, 4.18))
+            elif aname == "rose":
+                par = r["joints"]["Head"] if "Head" in r["joints"] else r["root"]
+                dz = 0.0 if "Head" in r["joints"] else 4.55
+                for sx in (-1, 1):
+                    bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.38, depth=0.22, location=(0, 0, 0), rotation=(0, math.radians(90), 0))
+                    ec = bpy.context.active_object; ec.data.materials.append(_ymat(f"YHp{sx}", (0.98, 0.58, 0.76), 0.32)); ec.parent = par
+                    ec.location = Vector((sx * 0.68, 0.0, dz))
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
+                rb = bpy.context.active_object; rb.scale = (0.58, 0.18, 0.30); rb.data.materials.append(_ymat("YRb", (0.88, 0.14, 0.22), 0.42))
+                rb.parent = par; rb.location = Vector((-0.46, 0.54, dz + 0.45))
+            elif aname in ("cop1", "cop2"):
+                par = r["joints"]["Head"] if "Head" in r["joints"] else r["root"]
+                dz = 0.58 if "Head" in r["joints"] else 5.16
+                bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.72, depth=0.45, location=(0, 0, 0))
+                cp = bpy.context.active_object; cp.data.materials.append(_ymat("YCap", (0.08, 0.13, 0.24), 0.55)); cp.parent = par; cp.location = Vector((0.0, 0.0, dz))
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
+                br = bpy.context.active_object; br.scale = (1.15, 0.55, 0.10); br.data.materials.append(_ymat("YBr", (0.08, 0.13, 0.24), 0.55)); br.parent = par; br.location = Vector((0.0, 0.55, dz - 0.20))
+
+        # In-hand pink "Wife" phone on Beat 3 (seg 3) and Polaroid on Beat 5 (seg 5)
+        if seg_idx == 3 and "aven" in rigs:
+            attach_phone_to_rig(rigs["aven"], ap("yandere_phone_wife.png"), side="Left")
+        elif seg_idx in (1, 5, 6) and "rose" in rigs:
+            attach_phone_to_rig(rigs["rose"], ap("yandere_polaroids.png"), side="Left")
+        print("TSUMAZI_V2: Upgraded native 24fps", SET_NAME)
+        return
+
     if SET_NAME == "phone_texts":
         w = bpy.data.worlds.new("DarkVoid"); scene.world = w; w.use_nodes = True
         w.node_tree.nodes["Background"].inputs[0].default_value = (0.02, 0.02, 0.04, 1.0)
