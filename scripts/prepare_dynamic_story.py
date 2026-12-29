@@ -9,7 +9,7 @@ ROOT = os.path.abspath("upstream")
 CLIPS_DIR = os.path.join(ROOT, "bounce", "clips")
 AVATARS_DIR = os.path.join(ROOT, "assets", "avatars_classic")
 
-VALID_SETS = {"school_front", "school_hall", "cafeteria", "park", "driveway", "bedroom", "playground", "dining_room", "doctor_office", "match_stage", "name_office", "bait_shop", "shirahana_school", "suzukaze_street", "sunset_station", "phone_texts"}
+VALID_SETS = {"school_front", "school_hall", "cafeteria", "park", "driveway", "bedroom", "playground", "dining_room", "doctor_office", "match_stage", "name_office", "bait_shop", "shirahana_school", "suzukaze_street", "sunset_station", "phone_texts", "yandere_closet", "yandere_bedroom"}
 VALID_FACES = {
     "neutral", "sad", "cry", "happy", "laugh", "grin", "joy", "shock",
     "scream", "worried", "nervous", "smug", "angry", "furious", "dizzy",
