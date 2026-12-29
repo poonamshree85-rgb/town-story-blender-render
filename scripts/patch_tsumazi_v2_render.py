@@ -251,7 +251,7 @@ def _tsumazi_v2_upgrade():
             return m
 
         def _head_bounds(r):
-            """Compute exact Head mesh center & half-sizes in Head joint local space (+Y is face front!)."""
+            # Compute exact Head mesh center & half-sizes in Head joint local space (+Y is face front!).
             hm = r["parts"].get("Head")
             if hm is None:
                 return Vector((0, 0, 0.5)), Vector((0.55, 0.55, 0.55))
