@@ -334,16 +334,7 @@ def _tsumazi_v2_upgrade():
         for aname, r in rigs.items():
             par = r["joints"]["Head"] if "Head" in r["joints"] else r["root"]
             hc, hs = _head_bounds(r)
-            if aname == "stalker":
-                # Snug dark charcoal cloth face mask over lower front face (+Y)!
-                m_msk = _ymat("YMask", (0.03, 0.03, 0.045), 0.88)
-                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0))
-                mk = bpy.context.active_object
-                mk.scale = (hs.x * 2.08, 0.16, hs.z * 0.86)
-                mk.data.materials.append(m_msk)
-                mk.parent = par
-                mk.location = Vector((hc.x, hc.y + hs.y + 0.05, hc.z - hs.z * 0.48))
-            elif aname == "rose":
+            if aname == "rose":
                 # Pink headphones resting cleanly on ears
                 m_hp = _ymat("YHp", (0.98, 0.56, 0.74), 0.30)
                 for sx in (-1, 1):
@@ -354,12 +345,12 @@ def _tsumazi_v2_upgrade():
                 m_bow = _ymat("YBowCrim", (0.76, 0.05, 0.09), 0.38)
                 bow_root = bpy.data.objects.new("YRoseBow", None); scene.collection.objects.link(bow_root)
                 bow_root.parent = par
-                bow_root.location = Vector((hc.x - hs.x * 0.58, hc.y + hs.y + 0.12, hc.z + hs.z * 0.74))
+                bow_root.location = Vector((hc.x - hs.x * 0.48, hc.y + hs.y * 0.72, hc.z + hs.z * 0.98))
                 bow_root.rotation_euler = (0, math.radians(-18), 0)
                 bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.06, location=(0, 0, 0))
                 bk = bpy.context.active_object; bk.data.materials.append(m_bow); bk.parent = bow_root
                 for sx in (-1, 1):
-                    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.12, location=(sx * 0.14, 0, 0))
+                    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.095, location=(sx * 0.11, 0, 0))
                     lp = bpy.context.active_object; lp.scale = (1.15, 0.45, 0.65); lp.data.materials.append(m_bow); lp.parent = bow_root
             elif aname in ("cop1", "cop2"):
                 m_cap = _ymat("YCap", (0.08, 0.13, 0.24), 0.55)
