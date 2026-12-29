@@ -1,3 +1,39 @@
+
+def apply_black_face_mask(face_path):
+    from PIL import ImageDraw
+    im = Image.open(face_path).convert("RGBA")
+    W, H = im.size
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    # Contoured lower-face pleated black cloth mask (covers nose bridge to chin, leaves eyes 100% sharp!)
+    top_y = int(H * 0.54)
+    bot_y = int(H * 0.96)
+    x_l = int(W * 0.14)
+    x_r = int(W * 0.86)
+    # Main dark charcoal cloth body
+    poly = [
+        (x_l, top_y + int(H * 0.04)),
+        (W // 2, top_y - int(H * 0.03)),
+        (x_r, top_y + int(H * 0.04)),
+        (x_r - int(W * 0.05), bot_y - int(H * 0.03)),
+        (W // 2, bot_y + int(H * 0.01)),
+        (x_l + int(W * 0.05), bot_y - int(H * 0.03)),
+    ]
+    d.polygon(poly, fill=(22, 23, 30, 255))
+    # Subtle center vertical seam + horizontal pleats matching @tsumazi mask look
+    d.line([(W // 2, top_y - int(H * 0.02)), (W // 2, bot_y)], fill=(12, 13, 18, 255), width=max(2, W // 128))
+    for frac in (0.64, 0.74, 0.84):
+        py = int(H * frac)
+        d.line([(x_l + int(W * 0.04), py), (x_r - int(W * 0.04), py)], fill=(38, 40, 50, 220), width=max(2, W // 180))
+        d.line([(x_l + int(W * 0.04), py + 3), (x_r - int(W * 0.04), py + 3)], fill=(10, 10, 14, 220), width=max(2, W // 200))
+    # Soft dark border hem
+    d.line(poly + [poly[0]], fill=(10, 10, 14, 255), width=max(2, W // 120))
+    # Ear loop straps
+    for sx, ex in ((x_l, 0), (x_r, W)):
+        d.line([(sx, top_y + int(H * 0.08)), (ex, top_y + int(H * 0.02))], fill=(26, 28, 34, 255), width=max(3, W // 90))
+        d.line([(sx, bot_y - int(H * 0.14)), (ex, bot_y - int(H * 0.24))], fill=(26, 28, 34, 255), width=max(3, W // 90))
+    Image.alpha_composite(im, ov).save(face_path)
+
 """Build 4 Yandere R6 avatars (yandere_aven, yandere_stalker, yandere_rose, yandere_police) for native 24fps town-story-engine."""
 import json
 import os
@@ -134,4 +170,6 @@ for name, mode, tex_fn, hair_src, tint, eye_file in (
     parts["Head"]["color"] = [round(float(x), 4) for x in skin]
     with open(os.path.join(out_dir, "avatar.json"), "w") as f:
         json.dump(dict(name=name, rig="R6", height=1.0, parts=parts, accessories=accs), f)
+    if name == "yandere_stalker" and os.path.exists(os.path.join(out_dir, "face.png")):
+        apply_black_face_mask(os.path.join(out_dir, "face.png"))
     print(f"Built native Yandere avatar {name}")
