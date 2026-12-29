@@ -207,7 +207,7 @@ def sanitize_plan(plan):
     clean_beats = []
     roles = list(cast.keys())
 
-    for b in beats[:13]:
+    for b in beats[:24]:
         if not isinstance(b, dict):
             continue
         txt = str(b.get("text", "")).strip()
@@ -312,7 +312,7 @@ def main():
         with open(os.path.join(dest, "script.txt"), "w", encoding="utf8") as f:
             f.write("\n".join(script_lines) + "\n")
         num_segs = len(plan["beats"])
-        target_secs = max(16, min(55, int(round(num_segs * 3.6))))
+        target_secs = max(16, min(110, int(round(num_segs * 5.0))))
 
     seg_matrix = list(range(num_segs))
     print(f"Prepared clip={clip_name} beats={num_segs} target_secs={target_secs} matrix={seg_matrix}")
