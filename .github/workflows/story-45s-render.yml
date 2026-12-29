@@ -105,6 +105,7 @@ jobs:
             python scripts/make_anime_faces.py
           fi
           python scripts/build_tsumazi_exact.py
+          python scripts/build_yandere_avatars.py
           python scripts/build_tsumazi_props_and_sets.py
 
       - name: Prepare dynamic AI story & stage plan
