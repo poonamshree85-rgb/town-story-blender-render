@@ -168,6 +168,7 @@ jobs:
             scripts/build_tsumazi_props_and_sets.py
             scripts/patch_tsumazi_props.py
             scripts/patch_tsumazi_v2_render.py
+            scripts/procedural_actions.py
 
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
@@ -235,6 +236,7 @@ jobs:
           python scripts/build_tsumazi_props_and_sets.py
           python scripts/patch_tsumazi_props.py
           python scripts/patch_tsumazi_v2_render.py
+          python scripts/procedural_actions.py
           export BLENDER="$HOME/blender/blender"
           cd upstream
           SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 540x960 --samples 6 --sheet-only --out "bounce/clips/$CLIP/segs/${{ matrix.seg }}"
@@ -258,6 +260,7 @@ jobs:
             scripts/build_tsumazi_props_and_sets.py
             scripts/patch_tsumazi_props.py
             scripts/patch_tsumazi_v2_render.py
+            scripts/procedural_actions.py
 
       - name: Clone town-story-engine
         run: git clone --depth 1 https://github.com/CocajolaOffical/town-story-engine.git upstream
