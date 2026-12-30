@@ -1,0 +1,42 @@
+name: Render Closet With Stuck Love Letter
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+      - name: Download assets (wood, pink wallpaper, locker_note.png)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+      - name: Render closet with stuck love letter
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_closet_with_note.py
+          ls -lh closet_note_preview.png
+      - name: Publish preview PNG to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "closet-note-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
+            closet_note_preview.png \
+            --title "Real Walnut Closet With Stuck Love Letter" \
+            --notes "Colorful 3D paneled walnut closet with brass handles, sage trim, pink washi tape & readable locker_note.png"
