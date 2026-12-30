@@ -499,6 +499,17 @@ def _tsumazi_v2_upgrade():
         import_glb(ap("sakura_mystical.glb"), 13.5, (10.6, -4.8, 0.0), -25)
 
         # Beat 0: Ren holds mobile showing Rose's AI photo!
+
+        # Locker note beat: Aven holds crisp readable locker_note.png & gently leans head down to read!
+        if seg_idx in (0, 1, 13) and "aven" in rigs:
+            attach_phone_to_rig(rigs["aven"], ap("locker_note.png"), side="Left")
+            def _lean_read(scn, *_):
+                if "Head" in rigs["aven"]["joints"]:
+                    rigs["aven"]["joints"]["Head"].rotation_euler.x = math.radians(-14.0)
+                if "Torso" in rigs["aven"]["joints"]:
+                    rigs["aven"]["joints"]["Torso"].rotation_euler.x = math.radians(6.0)
+            bpy.app.handlers.frame_change_post.append(_lean_read)
+
         if seg_idx == 0 and "ren" in rigs:
             attach_phone_to_rig(rigs["ren"], ap("phone_photo_rose_ai.png"), side="Left")
 
