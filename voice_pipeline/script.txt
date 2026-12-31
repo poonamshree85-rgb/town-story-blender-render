@@ -1,4 +1,6 @@
-[narrator] A random girl messaged me one day asking if I wanted her kidney.
-[girl] Well, I've got a spare.
-[narrator] I stared at my phone for ten full seconds before I realized she wasn't joking.
-[girl] Relax, it's barely used. Meet me outside Suzukaze Tea after school.
+[narrator] Hi bro, what's up Apoorv!
+[narrator_sad] Hi bro... what's up, Apoorv?
+[narrator_excited] Hi bro, what's up Apoorv!!
+[girl] Hi bro, what's up Apoorv!
+[girl_playful] Hi bro, what's up Apoorv?
+[boy2] Hi bro, what's up Apoorv!
