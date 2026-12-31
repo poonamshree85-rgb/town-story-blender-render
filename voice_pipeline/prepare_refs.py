@@ -84,8 +84,23 @@ def parse_range(env_val: str | None):
     return None
 
 
+
+def load_audio_16k(wav_path: Path) -> np.ndarray:
+    """Load WAV via ffmpeg/soundfile as 16kHz mono float32 numpy array (bypasses PyAV mismatch)."""
+    tmp16 = ROOT / "_tmp_16k.wav"
+    subprocess.check_call([
+        "ffmpeg", "-y", "-v", "error", "-i", str(wav_path),
+        "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(tmp16),
+    ])
+    y, _ = sf.read(str(tmp16), dtype="float32")
+    tmp16.unlink(missing_ok=True)
+    if y.ndim > 1:
+        y = y.mean(axis=1)
+    return y
+
+
 def transcribe_file(model: WhisperModel, wav_path: Path) -> str:
-    segments, _ = model.transcribe(str(wav_path), beam_size=5, vad_filter=True)
+    segments, _ = model.transcribe(load_audio_16k(wav_path), beam_size=5, vad_filter=True)
     return " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
 
 
@@ -110,7 +125,7 @@ def main() -> None:
         to_mono_24k(combo, combo_wav)
 
         # Full timestamped transcription
-        segs, _ = model.transcribe(str(combo_wav), beam_size=5, vad_filter=True)
+        segs, _ = model.transcribe(load_audio_16k(combo_wav), beam_size=5, vad_filter=True)
         seg_list = []
         y, sr = sf.read(str(combo_wav))
         lines = []
