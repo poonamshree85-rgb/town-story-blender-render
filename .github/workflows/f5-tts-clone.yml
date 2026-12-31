@@ -1,0 +1,100 @@
+name: F5-TTS Multi-Speaker Voice Cloning Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      narrator_range:
+        description: 'Optional start,end seconds for narrator ref (e.g. 0.5,8.0)'
+        required: false
+        default: ''
+      girl_range:
+        description: 'Optional start,end seconds for girl ref (e.g. 12.0,18.0)'
+        required: false
+        default: ''
+      script_b64:
+        description: 'Optional base64-encoded script.txt override'
+        required: false
+        default: ''
+      whisper_model:
+        description: 'faster-whisper model (tiny.en, base.en, small.en)'
+        required: false
+        default: 'base.en'
+
+permissions:
+  contents: write
+
+jobs:
+  clone-and-generate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1
+
+      - name: Cache HuggingFace & pip caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+          key: f5-tts-cpu-py312-v1
+
+      - name: Install CPU PyTorch, pydub, faster-whisper, and f5-tts
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install pydub faster-whisper f5-tts soundfile numpy
+
+      - name: Download source audio & stage pipeline files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p work
+          gh release download voice-clone-refs -R "${{ github.repository }}" -D work --clobber
+          cp voice_pipeline/prepare_refs.py work/prepare_refs.py
+          cp voice_pipeline/generate_story.py work/generate_story.py
+          cp voice_pipeline/script.txt work/script.txt
+          if [ -n "${{ github.event.inputs.script_b64 }}" ]; then
+            echo "${{ github.event.inputs.script_b64 }}" | base64 -d > work/script.txt
+          fi
+          ls -lh work/
+
+      - name: Prepare clean mono 24kHz refs & faster-whisper transcripts
+        env:
+          WHISPER_MODEL: ${{ github.event.inputs.whisper_model || 'base.en' }}
+          NARRATOR_RANGE: ${{ github.event.inputs.narrator_range }}
+          GIRL_RANGE: ${{ github.event.inputs.girl_range }}
+        run: |
+          cd work
+          python prepare_refs.py
+          echo "=== NARRATOR REF ==="
+          cat narrator_ref.txt
+          echo "=== GIRL REF ==="
+          cat girl_ref.txt
+
+      - name: Run F5-TTS multi-speaker synthesis & pydub stitching
+        run: |
+          cd work
+          python generate_story.py
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of compact final_story.wav
+          ls -lh final_story.wav clean_narrator.wav clean_girl.wav
+
+      - name: Publish cloned audio & transcripts to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd work
+          FILES="final_story.wav clean_narrator.wav narrator_ref.txt clean_girl.wav girl_ref.txt script.txt"
+          [ -f full_transcript.txt ] && FILES="$FILES full_transcript.txt"
+          gh release create "f5-tts-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
+            $FILES \
+            --title "F5-TTS Multi-Speaker Cloned Story (${{ github.run_id }})" \
+            --notes "Zero-shot F5-TTS voice cloning with faster-whisper reference transcripts and 250ms speaker pauses."
