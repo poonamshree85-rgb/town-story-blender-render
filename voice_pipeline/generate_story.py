@@ -1,7 +1,6 @@
-"""Multi-speaker & emotion-matched zero-shot F5-TTS generator + pydub stitcher."""
+"""High-fidelity zero-shot F5-TTS generator (nfe_step=64, cfg_strength=2.2, natural speed=0.80)."""
 import os
 import re
-import subprocess
 from pathlib import Path
 from pydub import AudioSegment
 
@@ -31,7 +30,10 @@ ROOT = Path(".").resolve()
 SCRIPT_PATH = ROOT / "script.txt"
 OUT_DIR = ROOT / "generated_lines"
 FINAL_OUT = ROOT / "final_story.wav"
-PAUSE_MS = int(os.environ.get("SPEAKER_PAUSE_MS", "350"))
+PAUSE_MS = int(os.environ.get("SPEAKER_PAUSE_MS", "450"))
+SPEED = float(os.environ.get("F5_SPEED", "0.80"))
+NFE_STEP = int(os.environ.get("F5_NFE_STEP", "64"))
+CFG_STRENGTH = float(os.environ.get("F5_CFG", "2.2"))
 
 LINE_RE = re.compile(r"^\s*\[([a-zA-Z0-9_]+)\]\s*(.+?)\s*$")
 
@@ -51,12 +53,10 @@ def load_script(path: Path) -> list[tuple[str, str]]:
 
 def main() -> None:
     lines = load_script(SCRIPT_PATH)
-    if not lines:
-        raise ValueError("script.txt contains no tagged lines.")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     from f5_tts.api import F5TTS
-    print("Loading F5-TTS (F5TTS_v1_Base) once...")
+    print(f"Loading F5TTS_v1_Base (speed={SPEED}, nfe_step={NFE_STEP}, cfg={CFG_STRENGTH})...")
     tts = F5TTS(model="F5TTS_v1_Base")
 
     combined = AudioSegment.empty()
@@ -66,16 +66,19 @@ def main() -> None:
         ref_wav = ROOT / f"clean_{spk}.wav"
         ref_txt_p = ROOT / f"{spk}_ref.txt"
         if not ref_wav.exists() or not ref_txt_p.exists():
-            print(f"SKIP [{spk}] (missing {ref_wav.name})")
+            print(f"SKIP [{spk}] (missing ref)")
             continue
         ref_text = ref_txt_p.read_text(encoding="utf-8").strip()
-        out_wav = OUT_DIR / f"apoorv_{idx:02d}_{spk}.wav"
+        out_wav = OUT_DIR / f"hd_{idx:02d}_{spk}.wav"
         print(f"[{idx + 1}/{len(lines)}] ({spk}) -> {text}")
         tts.infer(
             ref_file=str(ref_wav),
             ref_text=ref_text,
             gen_text=text,
             file_wave=str(out_wav),
+            speed=SPEED,
+            nfe_step=NFE_STEP,
+            cfg_strength=CFG_STRENGTH,
             remove_silence=False,
         )
         seg = AudioSegment.from_wav(str(out_wav)).set_frame_rate(24000).set_channels(1)
