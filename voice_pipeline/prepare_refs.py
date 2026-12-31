@@ -1,12 +1,8 @@
-"""Prepare clean mono 24kHz reference WAVs and faster-whisper transcripts for multi-speaker F5-TTS cloning.
+"""Prepare multi-speaker & emotion-matched mono 24kHz reference WAVs + faster-whisper transcripts.
 
-Modes:
-1. If narrator.(wav|mp3) and girl.(wav|mp3) exist in the workspace root, convert both to
-   clean_narrator.wav and clean_girl.wav (mono 24kHz) and transcribe with faster-whisper.
-2. Otherwise, if source_story.(mp3|wav) exists, transcribe the full file with faster-whisper
-   and automatically pick the cleanest ~6-10s segment for [narrator] (lower median F0 pitch)
-   and the cleanest ~5-9s segment for [girl] (higher median F0 pitch). Optional explicit
-   timestamps can be passed via NARRATOR_RANGE="start,end" and GIRL_RANGE="start,end".
+Sources in work/:
+  - source_story.mp3  -> narrator (calm), narrator_sad, narrator_excited, girl (sweet), girl_playful
+  - boy2_source.mp3   -> boy2 (extra boy extracted from My Best Friend Loves My Crush video!)
 """
 import os
 import subprocess
@@ -29,25 +25,31 @@ def to_mono_24k(src: Path, dst: Path, start: float | None = None, end: float | N
     elif end is not None:
         cmd += ["-t", f"{end:.3f}"]
     cmd += [
-        "-ac", "1",
-        "-ar", "24000",
+        "-ac", "1", "-ar", "24000",
         "-af", "highpass=f=70,loudnorm=I=-18:TP=-1.5:LRA=11",
-        "-c:a", "pcm_s16le",
-        str(dst),
+        "-c:a", "pcm_s16le", str(dst),
     ]
     subprocess.check_call(cmd)
 
 
+def load_audio_16k(wav_path: Path) -> np.ndarray:
+    tmp16 = ROOT / "_tmp_16k.wav"
+    subprocess.check_call([
+        "ffmpeg", "-y", "-v", "error", "-i", str(wav_path),
+        "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(tmp16),
+    ])
+    y, _ = sf.read(str(tmp16), dtype="float32")
+    tmp16.unlink(missing_ok=True)
+    return y.mean(axis=1) if y.ndim > 1 else y
+
+
 def estimate_f0_median(wav_path: Path) -> float:
-    """Simple autocorrelation pitch estimate (Hz) over voiced frames — zero extra deps."""
     y, sr = sf.read(str(wav_path))
     if y.ndim > 1:
         y = y.mean(axis=1)
     y = y.astype(np.float32)
-    win = int(sr * 0.04)
-    hop = int(sr * 0.02)
-    min_lag = int(sr / 380)  # ~380 Hz max
-    max_lag = int(sr / 75)   # ~75 Hz min
+    win, hop = int(sr * 0.04), int(sr * 0.02)
+    min_lag, max_lag = int(sr / 380), int(sr / 75)
     f0s = []
     rms_all = np.sqrt(np.mean(y * y)) + 1e-8
     for i in range(0, len(y) - win, hop):
@@ -67,41 +69,48 @@ def estimate_f0_median(wav_path: Path) -> float:
     return float(np.median(f0s)) if f0s else 0.0
 
 
-def find_speaker_file(stem: str) -> Path | None:
-    for ext in (".wav", ".mp3", ".m4a", ".flac"):
-        p = ROOT / f"{stem}{ext}"
-        if p.exists():
-            return p
-    return None
-
-
-def parse_range(env_val: str | None):
-    if not env_val:
-        return None
-    parts = [p.strip() for p in env_val.split(",")]
-    if len(parts) == 2:
-        return (float(parts[0]), float(parts[1]))
-    return None
-
-
-
-def load_audio_16k(wav_path: Path) -> np.ndarray:
-    """Load WAV via ffmpeg/soundfile as 16kHz mono float32 numpy array (bypasses PyAV mismatch)."""
-    tmp16 = ROOT / "_tmp_16k.wav"
-    subprocess.check_call([
-        "ffmpeg", "-y", "-v", "error", "-i", str(wav_path),
-        "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(tmp16),
-    ])
-    y, _ = sf.read(str(tmp16), dtype="float32")
-    tmp16.unlink(missing_ok=True)
-    if y.ndim > 1:
-        y = y.mean(axis=1)
-    return y
-
-
 def transcribe_file(model: WhisperModel, wav_path: Path) -> str:
-    segments, _ = model.transcribe(load_audio_16k(wav_path), beam_size=5, vad_filter=True)
-    return " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
+    segs, _ = model.transcribe(load_audio_16k(wav_path), beam_size=5, vad_filter=True)
+    return " ".join(s.text.strip() for s in segs if s.text.strip()).strip()
+
+
+def extract_boy2_from_source(model: WhisperModel, src_mp3: Path, out_wav: Path, transcript_out: Path):
+    combo_wav = ROOT / "_boy2_24k.wav"
+    to_mono_24k(src_mp3, combo_wav)
+    segs, _ = model.transcribe(load_audio_16k(combo_wav), beam_size=5, vad_filter=True)
+    y, sr = sf.read(str(combo_wav))
+    seg_list, lines = [], []
+    tmp = ROOT / "_tmp_seg2.wav"
+    for s in segs:
+        txt = s.text.strip()
+        if not txt:
+            continue
+        dur = s.end - s.start
+        a, b = max(0, int(s.start * sr)), min(len(y), int(s.end * sr))
+        if b - a < int(0.8 * sr):
+            continue
+        sf.write(str(tmp), y[a:b], sr)
+        f0 = estimate_f0_median(tmp)
+        seg_list.append({"start": s.start, "end": s.end, "dur": dur, "f0": f0, "text": txt})
+        lines.append(f"[{s.start:6.2f}s - {s.end:6.2f}s | {f0:5.1f} Hz] {txt}")
+    tmp.unlink(missing_ok=True)
+    transcript_out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    b_env = os.environ.get("BOY2_RANGE", "").strip()
+    if b_env and "," in b_env:
+        st, en = [float(x.strip()) for x in b_env.split(",", 1)]
+    else:
+        # Pick the cleanest 2.8-8.0s male/boy line (95-190 Hz preferred, well-separated from girl!)
+        candidates = [s for s in seg_list if 95 <= s["f0"] <= 190 and 2.8 <= s["dur"] <= 8.5]
+        if not candidates:
+            candidates = [s for s in seg_list if s["f0"] >= 75 and s["dur"] >= 2.0]
+        # Prefer the lowest clear voice near bottom 25% (cleanest male dialogue, avoiding intro noise)
+        candidates.sort(key=lambda s: (s["f0"], -s["dur"]))
+        pick = candidates[max(0, len(candidates) // 5)]
+        st, en = pick["start"], min(pick["end"], pick["start"] + 7.5)
+    print(f"Slicing boy2 ref: {st:.2f}s -> {en:.2f}s")
+    to_mono_24k(src_mp3, out_wav, st, en)
+    combo_wav.unlink(missing_ok=True)
 
 
 def main() -> None:
@@ -109,75 +118,30 @@ def main() -> None:
     print(f"Loading faster-whisper model: {model_name}")
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
 
-    narr_src = find_speaker_file("narrator")
-    girl_src = find_speaker_file("girl")
+    src1 = ROOT / "source_story.mp3"
+    # Hand-verified clean emotional clips from source_story.mp3 full_transcript.txt
+    clips = {
+        "narrator":         (src1, 20.16, 23.60),  # 173.9 Hz calm boy narrator
+        "narrator_sad":     (src1, 59.44, 63.28),  # 169.0 Hz soft emotional/sad
+        "narrator_excited": (src1, 36.72, 40.16),  # 235.3 Hz shocked/excited
+        "girl":             (src1, 69.36, 72.48),  # 227.5 Hz sweet/warm girl
+        "girl_playful":     (src1, 82.59, 84.51),  # 266.7 Hz playful/teasing girl
+    }
+    for spk, (src, st, en) in clips.items():
+        if src.exists():
+            wav_p = ROOT / f"clean_{spk}.wav"
+            to_mono_24k(src, wav_p, st, en)
+            txt = transcribe_file(model, wav_p)
+            (ROOT / f"{spk}_ref.txt").write_text(txt + "\n", encoding="utf-8")
+            print(f"{spk:17s}: {estimate_f0_median(wav_p):5.1f} Hz | '{txt}'")
 
-    if narr_src and girl_src:
-        print(f"Found direct speaker files: {narr_src.name}, {girl_src.name}")
-        to_mono_24k(narr_src, ROOT / "clean_narrator.wav")
-        to_mono_24k(girl_src, ROOT / "clean_girl.wav")
-    else:
-        combo = find_speaker_file("source_story")
-        if not combo:
-            raise FileNotFoundError("Expected narrator.(wav|mp3) & girl.(wav|mp3), or source_story.(mp3|wav)")
-        print(f"No separate speaker files; analyzing combined source: {combo.name}")
-        combo_wav = ROOT / "_source_24k.wav"
-        to_mono_24k(combo, combo_wav)
-
-        # Full timestamped transcription
-        segs, _ = model.transcribe(load_audio_16k(combo_wav), beam_size=5, vad_filter=True)
-        seg_list = []
-        y, sr = sf.read(str(combo_wav))
-        lines = []
-        for s in segs:
-            txt = s.text.strip()
-            if not txt:
-                continue
-            dur = s.end - s.start
-            seg_wav = ROOT / "_tmp_seg.wav"
-            a, b = max(0, int(s.start * sr)), min(len(y), int(s.end * sr))
-            if b - a < int(0.8 * sr):
-                continue
-            sf.write(str(seg_wav), y[a:b], sr)
-            f0 = estimate_f0_median(seg_wav)
-            seg_list.append({"start": s.start, "end": s.end, "dur": dur, "f0": f0, "text": txt})
-            lines.append(f"[{s.start:6.2f}s - {s.end:6.2f}s | {f0:5.1f} Hz] {txt}")
-        if (ROOT / "_tmp_seg.wav").exists():
-            (ROOT / "_tmp_seg.wav").unlink()
-        (ROOT / "full_transcript.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"Saved full_transcript.txt ({len(seg_list)} segments)")
-
-        n_rng = parse_range(os.environ.get("NARRATOR_RANGE"))
-        g_rng = parse_range(os.environ.get("GIRL_RANGE"))
-
-        if not n_rng or not g_rng:
-            # Prefer clean 3.5-9.5s segments with valid pitch estimates
-            candidates = [s for s in seg_list if s["f0"] >= 75 and 3.0 <= s["dur"] <= 10.5]
-            if len(candidates) < 2:
-                candidates = [s for s in seg_list if s["f0"] >= 75 and s["dur"] >= 1.8]
-            candidates.sort(key=lambda s: s["f0"])
-            if not n_rng:
-                # Pick a low-F0 narrator clip near the bottom quartile (avoid extreme glitches)
-                narr_pick = candidates[max(0, len(candidates) // 8)]
-                n_rng = (narr_pick["start"], min(narr_pick["end"], narr_pick["start"] + 9.0))
-            if not g_rng:
-                # Pick a high-F0 girl clip near the upper quartile
-                girl_pick = candidates[min(len(candidates) - 1, (len(candidates) * 7) // 8)]
-                g_rng = (girl_pick["start"], min(girl_pick["end"], girl_pick["start"] + 9.0))
-
-        print(f"Slicing narrator ref: {n_rng[0]:.2f}s -> {n_rng[1]:.2f}s")
-        print(f"Slicing girl ref:     {g_rng[0]:.2f}s -> {g_rng[1]:.2f}s")
-        to_mono_24k(combo, ROOT / "clean_narrator.wav", n_rng[0], n_rng[1])
-        to_mono_24k(combo, ROOT / "clean_girl.wav", g_rng[0], g_rng[1])
-        combo_wav.unlink(missing_ok=True)
-
-    for speaker in ("narrator", "girl"):
-        wav_p = ROOT / f"clean_{speaker}.wav"
-        txt_p = ROOT / f"{speaker}_ref.txt"
-        transcript = transcribe_file(model, wav_p)
-        txt_p.write_text(transcript + "\n", encoding="utf-8")
-        f0 = estimate_f0_median(wav_p)
-        print(f"{speaker}: {wav_p.name} ({f0:.1f} Hz median F0) -> '{transcript}'")
+    src2 = ROOT / "boy2_source.mp3"
+    if src2.exists():
+        wav_p = ROOT / "clean_boy2.wav"
+        extract_boy2_from_source(model, src2, wav_p, ROOT / "boy2_full_transcript.txt")
+        txt = transcribe_file(model, wav_p)
+        (ROOT / "boy2_ref.txt").write_text(txt + "\n", encoding="utf-8")
+        print(f"{'boy2':17s}: {estimate_f0_median(wav_p):5.1f} Hz | '{txt}'")
 
 
 if __name__ == "__main__":
