@@ -1,6 +1,4 @@
-[narrator] Hi bro, what's up Apoorv!
-[narrator_sad] Hi bro... what's up, Apoorv?
-[narrator_excited] Hi bro, what's up Apoorv!!
-[girl] Hi bro, what's up Apoorv!
-[girl_playful] Hi bro, what's up Apoorv?
-[boy2] Hi bro, what's up Apoorv!
+[narrator] Hey bro, what's up Apoorv? Are you coming with us after school today?
+[narrator_sad] Hey bro... what's up, Apoorv? I really didn't expect to see her with him.
+[girl] Hey bro, what's up Apoorv? I left a little note for you on the locker.
+[boy2] Hey bro, what's up Apoorv? Bro, you're actually really good at this.
