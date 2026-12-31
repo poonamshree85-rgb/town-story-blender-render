@@ -3,26 +3,18 @@ name: F5-TTS Multi-Speaker Voice Cloning Pipeline
 on:
   workflow_dispatch:
     inputs:
-      narrator_range:
-        description: 'Optional start,end seconds for narrator ref'
-        required: false
-        default: ''
-      girl_range:
-        description: 'Optional start,end seconds for girl ref'
-        required: false
-        default: ''
-      boy2_range:
-        description: 'Optional start,end seconds for boy2 ref'
-        required: false
-        default: ''
       script_b64:
         description: 'Optional base64-encoded script.txt override'
         required: false
         default: ''
-      whisper_model:
-        description: 'faster-whisper model'
+      speed:
+        description: 'F5-TTS speaking speed (default 0.80)'
         required: false
-        default: 'base.en'
+        default: '0.80'
+      nfe_step:
+        description: 'Diffusion steps (32 fast, 64 high quality)'
+        required: false
+        default: '64'
 
 permissions:
   contents: write
@@ -63,29 +55,28 @@ jobs:
           if [ -n "${{ github.event.inputs.script_b64 }}" ]; then
             echo "${{ github.event.inputs.script_b64 }}" | base64 -d > work/script.txt
           fi
-          ls -lh work/
-      - name: Prepare all speaker & emotion refs (narrator, girl, boy2)
-        env:
-          WHISPER_MODEL: ${{ github.event.inputs.whisper_model || 'base.en' }}
-          BOY2_RANGE: ${{ github.event.inputs.boy2_range }}
+      - name: Build 5-7s pure single-speaker refs & transcribe
         run: |
           cd work
           python prepare_refs.py
-          echo "=== BOY2 REF ==="
-          cat boy2_ref.txt || true
-      - name: Run F5-TTS for every character & emotion
+          for t in *_ref.txt; do echo "=== $t ==="; cat "$t"; done
+      - name: Run high-fidelity F5-TTS (speed=${{ github.event.inputs.speed || '0.80' }}, nfe=${{ github.event.inputs.nfe_step || '64' }})
+        env:
+          F5_SPEED: ${{ github.event.inputs.speed || '0.80' }}
+          F5_NFE_STEP: ${{ github.event.inputs.nfe_step || '64' }}
+          F5_CFG: "2.2"
         run: |
           cd work
           python generate_story.py
           ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of compact final_story.wav
           ls -lh final_story.wav generated_lines/*.wav clean_*.wav
-      - name: Publish all cloned WAVs & transcripts to GitHub Release
+      - name: Publish high-fidelity cloned WAVs to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd work
-          gh release create "f5-tts-${{ github.run_id }}" \
+          gh release create "f5-tts-hd-${{ github.run_id }}" \
             --repo "${{ github.repository }}" \
-            final_story.wav generated_lines/*.wav clean_*.wav *_ref.txt script.txt boy2_full_transcript.txt \
-            --title "F5-TTS 3-Character + Emotions: Hi bro what's up Apoorv (${{ github.run_id }})" \
-            --notes "Narrator (calm/sad/excited), Girl (sweet/playful), Boy2 (extracted from My Best Friend Loves My Crush)."
+            final_story.wav generated_lines/*.wav clean_*.wav *_ref.txt script.txt \
+            --title "F5-TTS High-Fidelity Clones (nfe=64, speed=0.80, true boy2)" \
+            --notes "5-7s pure speaker refs, true best-friend boy2 lines, natural 0.80 speed, 64 diffusion steps, cfg=2.2."
