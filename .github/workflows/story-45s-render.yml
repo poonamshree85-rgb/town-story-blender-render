@@ -238,7 +238,7 @@ jobs:
           python scripts/patch_tsumazi_v2_render.py
           export BLENDER="$HOME/blender/blender"
           cd upstream
-          SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 540x960 --samples 6 --sheet-only --out "bounce/clips/$CLIP/segs/${{ matrix.seg }}"
+          SEG=${{ matrix.seg }} xvfb-run -a -s "-screen 0 1280x720x24" python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 720x1280 --samples 8 --sheet-only --out "bounce/clips/$CLIP/segs/${{ matrix.seg }}"
 
       - uses: actions/upload-artifact@v4
         with:
