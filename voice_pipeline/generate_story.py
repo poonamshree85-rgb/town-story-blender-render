@@ -46,6 +46,29 @@ def main() -> None:
         raise ValueError("script.txt contains no tagged lines.")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+
+    # Bypass torchaudio->torchcodec CUDA lib error on CPU runners by using soundfile directly
+    import numpy as _np
+    import soundfile as _sf
+    import torch as _torch
+    import torchaudio as _torchaudio
+
+
+    def _sf_load(filepath, *args, **kwargs):
+        data, sr = _sf.read(str(filepath), dtype="float32", always_2d=True)
+        return _torch.from_numpy(data.T.copy()), int(sr)
+
+
+    def _sf_save(filepath, src, sample_rate, *args, **kwargs):
+        arr = src.detach().cpu().numpy() if hasattr(src, "detach") else _np.asarray(src)
+        if arr.ndim == 2:
+            arr = arr.T
+        _sf.write(str(filepath), arr, int(sample_rate))
+
+
+    _torchaudio.load = _sf_load
+    _torchaudio.save = _sf_save
+
     # Load F5-TTS once in Python for fast multi-line synthesis
     tts_api = None
     try:
