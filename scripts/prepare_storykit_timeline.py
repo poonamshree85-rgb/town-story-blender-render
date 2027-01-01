@@ -1,4 +1,4 @@
-"""Prepare Kokoro TTS audio (am_michael voice for Itz_Apoorvv), 24fps timeline & ASS captions."""
+"""Prepare Kokoro TTS audio (am_puck voice for Itz_Apoorvv), 24fps timeline & ASS captions."""
 import json
 import os
 import subprocess
@@ -14,15 +14,15 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 FPS = 24
 NUM_WORKERS = 6
 
-# Sweet school crush love story — distinct am_michael voice for Itz_Apoorvv!
+# Sweet school crush love story — distinct am_puck voice for Itz_Apoorvv!
 BEATS = [
     {
-        "speaker": "narrator", "voice": "am_michael", "speed": 1.05,
+        "speaker": "narrator", "voice": "am_puck", "speed": 1.06,
         "set": "locker_corridor", "cam": "hook_crash_wide",
         "text": "My crush didn't even know I existed... until she accidentally taped a love note to my locker.",
     },
     {
-        "speaker": "narrator", "voice": "am_michael", "speed": 1.03,
+        "speaker": "narrator", "voice": "am_puck", "speed": 1.03,
         "set": "locker_corridor", "cam": "note_crash_zoom",
         "text": "Meet me outside Suzukaze Tea after school today. I have something important to tell you. Signed, R.",
     },
@@ -32,17 +32,17 @@ BEATS = [
         "text": "Bro, no way! Rose literally left her handwriting all over that pink paper!",
     },
     {
-        "speaker": "aven", "voice": "am_michael", "speed": 1.04,
+        "speaker": "aven", "voice": "am_puck", "speed": 1.04,
         "set": "locker_corridor", "cam": "ots_aven_blush",
         "text": "Stop yelling! What if she actually meant to put it on someone else's locker?",
     },
     {
-        "speaker": "rose", "voice": "af_bella", "speed": 1.05,
+        "speaker": "rose", "voice": "af_bella", "speed": 1.06,
         "set": "locker_corridor", "cam": "dutch_rose_peek",
         "text": "Hey... um... don't forget to actually read the whole note before after school, okay?",
     },
     {
-        "speaker": "narrator", "voice": "am_michael", "speed": 1.02,
+        "speaker": "narrator", "voice": "am_puck", "speed": 1.02,
         "set": "suzukaze_street", "cam": "fly_arrive_tea",
         "text": "So at golden hour, I waited outside Suzukaze Tea holding a bouquet of white tulips.",
     },
@@ -52,7 +52,7 @@ BEATS = [
         "text": "You actually brought flowers? I thought I was going to embarrass myself alone.",
     },
     {
-        "speaker": "aven", "voice": "am_michael", "speed": 1.00,
+        "speaker": "aven", "voice": "am_puck", "speed": 1.00,
         "set": "suzukaze_street", "cam": "romantic_aven_cu",
         "text": "White tulips are your favorite, right? Wait... how did I know you didn't mean someone else?",
     },
@@ -62,7 +62,7 @@ BEATS = [
         "text": "Because I checked the locker number three times. I've had a crush on you all year.",
     },
     {
-        "speaker": "narrator", "voice": "am_michael", "speed": 1.00,
+        "speaker": "narrator", "voice": "am_puck", "speed": 1.00,
         "set": "suzukaze_street", "cam": "hands_flower_punch",
         "text": "When her hand brushed mine around those flowers, I completely forgot how to speak.",
     },
@@ -72,7 +72,7 @@ BEATS = [
         "text": "Finally!! Took you two long enough! I'm buying the celebratory tea!",
     },
     {
-        "speaker": "narrator", "voice": "am_michael", "speed": 0.98,
+        "speaker": "narrator", "voice": "am_puck", "speed": 0.98,
         "set": "suzukaze_street", "cam": "ending_high_pull",
         "text": "Best mistake that ever happened to me. Comment part two if you want our first date.",
     },
