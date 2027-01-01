@@ -14,7 +14,7 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 FPS = 24
 NUM_WORKERS = 6
 
-# Default native story voice: am_puck (speed 1.06) — exact match to story-45s-render.yml!
+# MC = Aven (dark smoky eyes), Best Friend = Ren (orange hair), Crush = Rose
 BEATS = [
     {
         "speaker": "narrator", "voice": "am_puck", "speed": 1.06,
@@ -27,19 +27,19 @@ BEATS = [
         "text": "It read: Meet me outside Suzukaze Tea after school today. I have something important to tell you. Signed, R.",
     },
     {
-        "speaker": "ren", "voice": "am_puck", "speed": 1.06,
-        "set": "locker_corridor", "cam": "ren_cu",
-        "text": "I stared at it with a stupid smile. I'd had a crush on Rose all year.",
+        "speaker": "aven", "voice": "am_puck", "speed": 1.05,
+        "set": "locker_corridor", "cam": "mc_cu",
+        "text": "I stared at it hoping it was for me. I'd had a crush on Rose all year.",
     },
     {
-        "speaker": "aven", "voice": "am_fenrir", "speed": 1.06,
-        "set": "locker_corridor", "cam": "whip_aven_cu",
-        "text": "Yo Ren! Going to Suzukaze Tea too? Come on, I'll walk that way with you.",
+        "speaker": "ren", "voice": "am_fenrir", "speed": 1.06,
+        "set": "locker_corridor", "cam": "whip_bf_cu",
+        "text": "Yo bro! Heading to Suzukaze Tea too? Come on, let's go.",
     },
     {
         "speaker": "narrator", "voice": "am_puck", "speed": 1.06,
-        "set": "locker_corridor", "cam": "ots_ren_cu",
-        "text": "So both of us went. I never thought to ask why Aven looked so nervous.",
+        "set": "locker_corridor", "cam": "ots_mc_cu",
+        "text": "So both of us went. I never asked why my best friend looked so excited.",
     },
     {
         "speaker": "narrator", "voice": "am_puck", "speed": 1.03,
@@ -49,7 +49,7 @@ BEATS = [
     {
         "speaker": "narrator", "voice": "am_puck", "speed": 1.00,
         "set": "suzukaze_street", "cam": "couple_reveal",
-        "text": "Aven and Rose were already there waiting for each other.",
+        "text": "My best friend and Rose were already there together.",
     },
     {
         "speaker": "narrator", "voice": "am_puck", "speed": 0.98,
@@ -59,20 +59,20 @@ BEATS = [
     {
         "speaker": "rose", "voice": "af_bella", "speed": 1.02,
         "set": "suzukaze_street", "cam": "rose_happy_cu",
-        "text": "Aven, thank you for coming! I was so scared you wouldn't read my note.",
+        "text": "Thank you for coming! I was so scared you wouldn't read my note.",
     },
     {
-        "speaker": "aven", "voice": "am_fenrir", "speed": 1.00,
-        "set": "suzukaze_street", "cam": "aven_smile_cu",
+        "speaker": "ren", "voice": "am_fenrir", "speed": 1.00,
+        "set": "suzukaze_street", "cam": "bf_smile_cu",
         "text": "I'm just glad it was meant for me, Rose.",
     },
     {
-        "speaker": "narrator", "voice": "am_puck", "speed": 0.96,
-        "set": "suzukaze_street", "cam": "ren_cry_cu",
+        "speaker": "narrator", "voice": "am_puck", "speed": 0.95,
+        "set": "suzukaze_street", "cam": "mc_cry_cu",
         "text": "The girl I loved had never written that note for me.",
     },
     {
-        "speaker": "narrator", "voice": "am_puck", "speed": 0.95,
+        "speaker": "narrator", "voice": "am_puck", "speed": 0.94,
         "set": "suzukaze_street", "cam": "ending_walk_away",
         "text": "Before either of them could see me, I turned around and walked home crying.",
     },
