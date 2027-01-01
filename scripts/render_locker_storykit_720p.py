@@ -1,4 +1,4 @@
-"""Standalone 720p Story-Kit Locker Corridor + Suzukaze Tea Heartbreak Renderer (Ren MC, Aven, Rose)."""
+"""Standalone 720p Story-Kit Renderer: MC=Aven (dark smoky eyes, cries!), BF=Ren (orange hair), Crush=Rose."""
 import json
 import math
 import os
@@ -23,7 +23,6 @@ SAMPLES = int(os.environ.get("SAMPLES", "8"))
 OUT_FRAMES = os.path.join(BUILD_DIR, f"frames_{SEG_IDX}")
 os.makedirs(OUT_FRAMES, exist_ok=True)
 
-# story-kit/bounce/camera/shots.py measured camera curves
 BELL = (0.03, 0.08, 0.16, 0.21, 0.17, 0.14, 0.11, 0.08, 0.04, 0.01)
 SHOUT_IN = (0.45, 0.40, 0.15)
 WHIP_LAND = 0.33
@@ -69,7 +68,8 @@ def mat_solid(name, rgb, rough=0.45, metal=0.0, spec=0.55, emit=0.0, alpha=1.0):
         bs.inputs["Emission Strength"].default_value = emit
     if alpha < 1.0:
         bs.inputs["Alpha"].default_value = alpha
-        m.blend_method = "BLEND" if hasattr(m, "blend_method") else "HASHED"
+        if hasattr(m, "blend_method"):
+            m.blend_method = "BLEND"
     return m
 
 
@@ -134,9 +134,6 @@ def set_col_visible(col, vis):
     col.hide_viewport = not vis
 
 
-# ---------------------------------------------------------------------------
-# Scene & crisp 720p EEVEE
-# ---------------------------------------------------------------------------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scn = bpy.context.scene
 scn.render.engine = "BLENDER_EEVEE"
@@ -235,7 +232,7 @@ fl.rotation_euler = (Vector((0.0, 0.5, 4.4)) - fl.location).to_track_quat("-Z", 
 move_to_col(fl, col_locker)
 
 # ---------------------------------------------------------------------------
-# SET 2: Rich Full-Town Golden-Hour Suzukaze Tea Exterior + White Tulip Bouquet!
+# SET 2: Rich Full-Town Golden-Hour Suzukaze Tea Exterior + White Tulip Bouquet
 # ---------------------------------------------------------------------------
 col_tea = bpy.data.collections.new("Set_SuzukazeTea")
 scn.collection.children.link(col_tea)
@@ -256,20 +253,19 @@ m_warm_win = mat_solid("WarmShopWin", (1.0, 0.84, 0.56), rough=0.25, emit=1.9)
 
 box("st_road", (0, 12.0, -0.15), (120.0, 80.0, 0.2), m_road, col=col_tea)
 box("st_sidewalk", (0, -1.8, 0.02), (120.0, 7.6, 0.28), m_sidewalk, col=col_tea)
-# Storefront + glowing window + noren curtain + warm wooden bench
 box("st_tea_body", (0, -5.8, 5.2), (10.5, 5.8, 10.4), m_wood_tea, col=col_tea)
 box("st_tea_roof", (0, -5.8, 11.2), (11.8, 7.2, 1.8), m_roof, col=col_tea)
 box("st_tea_awning", (0, -2.0, 6.2), (10.6, 2.2, 0.35), m_awning, rot=(18, 0, 0), col=col_tea)
 box("st_tea_win_l", (-2.9, -2.85, 3.0), (2.6, 0.14, 2.6), m_warm_win, col=col_tea)
 box("st_tea_win_r", (2.9, -2.85, 3.0), (2.6, 0.14, 2.6), m_warm_win, col=col_tea)
 box("st_bench", (3.6, -1.6, 0.85), (2.6, 0.85, 0.65), m_wood_trim, col=col_tea)
-# Noren curtain over door
+
 bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, -2.82, 4.95), rotation=(math.radians(90), 0, math.radians(180)))
 nr = bpy.context.active_object
 nr.scale = (2.8, 1.35, 1.0)
 nr.data.materials.append(m_noren)
 move_to_col(nr, col_tea)
-# Crisp readable SUZUKAZE TEA signboard
+
 bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, -2.75, 7.75), rotation=(math.radians(90), 0, math.radians(180)))
 sgn = bpy.context.active_object
 sgn.scale = (6.6, 1.65, 1.0)
@@ -277,7 +273,7 @@ sgn.data.materials.append(m_sign)
 move_to_col(sgn, col_tea)
 for lx in (-4.4, 4.4):
     box(f"st_lantern_{lx}", (lx, -2.15, 5.25), (0.68, 0.68, 1.08), m_lantern, col=col_tea)
-# Rich full-town horizon buildings & glowing street lamps
+
 box("st_shop_l", (-12.5, -6.4, 5.0), (12.0, 6.0, 10.0), m_shops, col=col_tea)
 box("st_shop_l_roof", (-12.5, -6.4, 10.8), (12.8, 6.8, 1.6), m_roof, col=col_tea)
 box("st_shop_r", (12.5, -6.4, 5.0), (12.0, 6.0, 10.0), m_house, col=col_tea)
@@ -287,13 +283,11 @@ box("st_shop_far_r", (25.0, -7.2, 5.8), (14.0, 6.5, 11.6), m_shops, col=col_tea)
 box("st_fence_l", (-19.0, -2.8, 1.8), (10.0, 0.4, 3.6), m_fence, col=col_tea)
 box("st_fence_r", (19.0, -2.8, 1.8), (10.0, 0.4, 3.6), m_fence, col=col_tea)
 box("st_vending", (6.5, -2.15, 2.3), (1.85, 1.25, 4.6), m_vending, col=col_tea)
-# Street lamps along golden-hour road
 m_pole = mat_solid("LampPole", (0.20, 0.22, 0.26), rough=0.4, metal=0.7)
 for px in (-9.5, 9.5):
     box(f"st_pole_{px}", (px, 1.6, 4.8), (0.28, 0.28, 9.6), m_pole, col=col_tea)
     box(f"st_globe_{px}", (px, 1.6, 9.65), (0.78, 0.78, 0.65), m_warm_win, col=col_tea)
 
-# Two real sakura trees framing Suzukaze Tea (especially gorgeous in the final shot!)
 sakura_path = os.path.join(AI_DIR, "sakura_mystical.glb")
 if os.path.exists(sakura_path):
     for sx, sy, sc in ((-7.2, -0.6, 1.9), (8.8, 0.8, 1.75)):
@@ -305,29 +299,19 @@ if os.path.exists(sakura_path):
                 move_to_col(obj, col_tea)
         except Exception as e:
             print("sakura import skipped:", e)
-else:
-    # Fallback blossom canopies so the final shot is always rich & pink!
-    m_pink_leaf = mat_solid("SakuraCanopy", (0.98, 0.70, 0.80), rough=0.68, emit=0.14)
-    m_trunk = mat_solid("SakuraTrunk", (0.34, 0.22, 0.16), rough=0.78)
-    for sx, sy in ((-6.8, -0.4), (8.4, 0.4)):
-        box(f"trunk_{sx}", (sx, sy, 2.8), (0.75, 0.75, 5.6), m_trunk, col=col_tea)
-        for ox, oy, oz, rr in ((0, 0, 6.2, 2.6), (-1.4, 0.5, 5.4, 1.9), (1.4, -0.3, 5.6, 1.8)):
-            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=rr, location=(sx + ox, sy + oy, oz))
-            cf = bpy.context.active_object
-            cf.data.materials.append(m_pink_leaf)
-            move_to_col(cf, col_tea)
 
-# Floating soft pink sakura petals in golden-hour air!
-m_petal = mat_solid("FloatingPetal", (1.0, 0.78, 0.86), rough=0.4, emit=0.35)
+# Floating petals kept strictly to outer edges (|x| > 2.4) so ZERO petals cross any face!
+m_petal = mat_solid("FloatingPetal", (1.0, 0.78, 0.86), rough=0.4, emit=0.28)
 petal_objs = []
-for pi in range(18):
-    px = -5.5 + (pi * 0.68)
-    py = 0.5 + (pi % 4) * 1.4
-    pz = 2.0 + (pi % 5) * 1.0
+for pi in range(14):
+    side = -1.0 if pi % 2 == 0 else 1.0
+    px = side * (2.8 + (pi % 7) * 0.65)
+    py = 0.8 + (pi % 4) * 1.4
+    pz = 2.4 + (pi % 5) * 0.9
     p = box(f"petal_{pi}", (px, py, pz), (0.14, 0.04, 0.10), m_petal, rot=(pi * 23, pi * 37, pi * 11), col=col_tea)
     petal_objs.append((p, px, py, pz, pi))
 
-# 3D WHITE TULIP BOUQUET held between Aven & Rose's hands!
+# 3D WHITE TULIP BOUQUET held between Ren (best friend) & Rose's hands!
 col_bouquet = bpy.data.collections.new("HeroBouquet")
 scn.collection.children.link(col_bouquet)
 m_wrap = mat_solid("BouquetWrap", (0.95, 0.84, 0.74), rough=0.62)
@@ -337,7 +321,7 @@ m_tulip = mat_solid("WhiteTulip", (0.99, 0.98, 0.94), rough=0.35, emit=0.18)
 
 bq_root = bpy.data.objects.new("BouquetRoot", None)
 col_bouquet.objects.link(bq_root)
-bq_cone = box("bq_wrap", (0, 0, -0.05), (0.52, 0.42, 0.76), m_wrap, rot=(0, 0, 0), col=col_bouquet)
+bq_cone = box("bq_wrap", (0, 0, -0.05), (0.52, 0.42, 0.76), m_wrap, col=col_bouquet)
 bq_cone.parent = bq_root
 bq_rib = box("bq_ribbon", (0, 0, -0.18), (0.58, 0.48, 0.16), m_ribbon, col=col_bouquet)
 bq_rib.parent = bq_root
@@ -354,7 +338,6 @@ for ti, (tx, ty, tz) in enumerate((
     move_to_col(flw, col_bouquet)
     flw.parent = bq_root
 
-# Golden-hour sun + warm rim + soft cool fill
 bpy.ops.object.light_add(type="SUN", location=(14.0, 18.0, 14.0))
 sun = bpy.context.active_object
 sun.data.energy = 3.2
@@ -371,7 +354,10 @@ fill_tea.rotation_euler = (Vector((0, 0, 3.2)) - fill_tea.location).to_track_qua
 move_to_col(fill_tea, col_tea)
 
 # ---------------------------------------------------------------------------
-# Import our EXACT locked anime characters (Ren=MC, Aven, Rose)
+# Import our EXACT locked anime characters:
+#   mc   = aven (tsumazi_kuro — messy black hair + dark smoky eyes! THE ONE WHO CRIES!)
+#   bf   = ren  (tsumazi_ren  — orange hair + green/yellow eyes! BEST FRIEND WITH ROSE!)
+#   rose = rose (tsumazi_hana — long chestnut hair + brown eyes! CRUSH!)
 # ---------------------------------------------------------------------------
 chars = {}
 for cname, folder in (
@@ -381,19 +367,28 @@ for cname, folder in (
 ):
     chars[cname] = rbx_import.import_avatar(os.path.join(AV_DIR, folder), name=cname)
 
-# Attach glistening teardrop spheres cleanly onto Ren's cheeks (visible only in crying beats!)
-col_tears = bpy.data.collections.new("RenTears")
+# Subtle, natural, glossy semi-translucent teardrop streaks cleanly on AVEN's (dark smoky eyes!) cheeks!
+col_tears = bpy.data.collections.new("AvenTears")
 scn.collection.children.link(col_tears)
-m_tear = mat_solid("TearDrop", (0.68, 0.88, 1.0), rough=0.06, metal=0.1, spec=0.95, emit=0.55)
+m_tear = mat_solid("SubtleTear", (0.76, 0.91, 1.0), rough=0.05, metal=0.05, spec=0.98, emit=0.08, alpha=0.62)
 tear_objs = []
-for side in (-0.28, 0.28):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=10, radius=0.085, location=(side, 0.56, -0.05))
+for side in (-0.23, 0.23):
+    # Tiny glossy wet bead right under each dark smoky eye
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.028, location=(side, 0.525, -0.02))
     td = bpy.context.active_object
-    td.scale = (0.85, 0.55, 1.45)
+    td.scale = (0.55, 0.22, 1.75)
     td.data.materials.append(m_tear)
     move_to_col(td, col_tears)
-    td.parent = chars["ren"]["parts"]["Head"]
-    tear_objs.append(td)
+    td.parent = chars["aven"]["parts"]["Head"]
+    tear_objs.append((td, side, -0.02))
+    # Thin wet glistening trail on cheek
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.018, location=(side, 0.522, -0.14))
+    tr = bpy.context.active_object
+    tr.scale = (0.42, 0.18, 2.8)
+    tr.data.materials.append(m_tear)
+    move_to_col(tr, col_tears)
+    tr.parent = chars["aven"]["parts"]["Head"]
+    tear_objs.append((tr, side, -0.14))
 set_col_visible(col_tears, False)
 
 
@@ -405,9 +400,9 @@ def set_char_pose(rig, pos, yaw_deg=0.0, t=0.0, talking=False, shy=False, hold_h
     j = rig["joints"]
     if "Torso" in j:
         j["Torso"].location.z = 3.0 + breath + (abs(math.sin(t * 6.0)) * 0.08 if walking else 0.0)
-        j["Torso"].rotation_euler = (0.10 if sad else (0.05 if shy else 0.0), 0.0, math.sin(t * 1.1) * 0.03)
+        j["Torso"].rotation_euler = (0.12 if sad else (0.05 if shy else 0.0), 0.0, math.sin(t * 1.1) * 0.03)
     if "Head" in j:
-        hx = 0.22 if sad else (0.08 if shy else math.sin(t * 1.5) * 0.025)
+        hx = 0.20 if sad else (0.08 if shy else math.sin(t * 1.5) * 0.025)
         hz = math.sin(t * 2.6) * 0.05 if talking else math.sin(t * 0.9) * 0.03
         j["Head"].rotation_euler = (hx, 0.0, hz)
     if "Right Arm" in j:
@@ -453,12 +448,12 @@ def render_beat(b):
     set_col_visible(col_locker, is_locker)
     set_col_visible(col_tea, not is_locker)
     set_col_visible(col_bouquet, not is_locker)
-    set_col_visible(col_tears, b["cam"] in ("ren_cry_cu", "ending_walk_away"))
+    set_col_visible(col_tears, b["cam"] in ("mc_cry_cu", "ending_walk_away"))
     if is_locker:
         bg_node.inputs[0].default_value = (0.72, 0.80, 0.90, 1.0)
         bg_node.inputs[1].default_value = 0.45
     else:
-        bg_node.inputs[0].default_value = (0.98, 0.72, 0.54, 1.0)  # warm sunset glow!
+        bg_node.inputs[0].default_value = (0.98, 0.72, 0.54, 1.0)
         bg_node.inputs[1].default_value = 1.05
 
     n_f = b["n_frames"]
@@ -472,46 +467,46 @@ def render_beat(b):
         fr30 = t * 30.0
         ease, drift = ease_out_drift(fr30, drift_pct=0.35)
 
-        # Gentle falling sakura petals
         for p_obj, bx, by, bz, pi in petal_objs:
-            p_obj.location.x = bx + math.sin(t * 0.9 + pi) * 0.45
+            p_obj.location.x = bx + math.sin(t * 0.9 + pi) * 0.35
             p_obj.location.z = ((bz - t * 0.65) % 6.0) + 1.4
             p_obj.rotation_euler = (t * 0.8 + pi, t * 1.1, pi * 0.5)
 
-        # Tear drop gentle slide down Ren's cheeks
-        for td in tear_objs:
-            td.location.z = -0.02 - (t * 0.16) % 0.24
+        # Gentle downward slide of sleek translucent tears on Aven's cheeks
+        for td, sx, bz in tear_objs:
+            td.location.z = bz - (t * 0.08) % 0.14
 
         if is_locker:
-            # Slide Ren cleanly RIGHT (x=+2.15) so locker_note.png at x=0.08 is 100% UNOBSTRUCTED in Frame 1!
-            ren_p = (2.15, 1.35, 0.0)
-            aven_p = (-2.65, 1.45, 0.0)
+            # MC (Aven, dark smoky eyes) stands cleanly RIGHT of locker_note.png (100% unobstructed!)
+            mc_p = (2.15, 1.35, 0.0)
+            bf_p = (-2.65, 1.45, 0.0)
             set_col_visible(chars["rose"]["collection"], False)
-            set_col_visible(chars["ren"]["collection"], not is_note)
-            set_col_visible(chars["aven"]["collection"], b["index"] >= 3)
-            set_char_pose(chars["ren"], ren_p, yaw_deg=-24 if spk != "ren" else -8, t=t, talking=(spk == "ren"))
-            set_char_pose(chars["aven"], aven_p, yaw_deg=26 if spk != "aven" else 10, t=t + 0.8, talking=(spk == "aven"))
+            set_col_visible(chars["aven"]["collection"], not is_note)
+            set_col_visible(chars["ren"]["collection"], b["index"] >= 3)
+            set_char_pose(chars["aven"], mc_p, yaw_deg=-24 if spk != "aven" else -8, t=t, talking=(spk == "aven"))
+            set_char_pose(chars["ren"], bf_p, yaw_deg=26 if spk != "ren" else 10, t=t + 0.8, talking=(spk == "ren"))
         else:
-            # Suzukaze Tea: Aven & Rose standing close together holding hands + white tulip bouquet!
-            aven_p = (-1.05, 0.45, 0.16)
+            # Suzukaze Tea: Best friend (Ren, orange hair) & Rose holding hands + white tulip bouquet!
+            bf_p = (-1.15, 0.45, 0.16)
             rose_p = (1.05, 0.45, 0.16)
-            # MC (Ren) standing in foreground, turning to walk away crying in final shot!
+            # MC (Aven, dark smoky eyes) offset cleanly RIGHT (x = 1.95..2.35) so Rose NEVER peeks behind his head!
             if cam_type == "ending_walk_away":
-                ren_p = (0.0, 4.9 + t * 1.15, 0.0)
-                ren_yaw = 180.0  # walking away from Suzukaze Tea toward camera? No, +Y faces camera!
-                # Facing camera (+Y) = walking toward us crying while couple + Suzukaze Tea glow behind him!
-                set_char_pose(chars["ren"], ren_p, yaw_deg=0.0, t=t, sad=True, walking=True)
+                mc_p = (2.35, 5.1 + t * 1.15, 0.0)
+                set_char_pose(chars["aven"], mc_p, yaw_deg=8.0, t=t, sad=True, walking=True)
+            elif cam_type == "mc_cry_cu":
+                mc_p = (2.45, 5.1, 0.0)
+                set_char_pose(chars["aven"], mc_p, yaw_deg=0.0, t=t, sad=True)
             else:
-                ren_p = (0.25, 5.2, 0.0)
-                set_char_pose(chars["ren"], ren_p, yaw_deg=180.0 if cam_type in ("couple_reveal", "hands_flower_cu") else 0.0,
-                              t=t, sad=(cam_type == "ren_cry_cu"))
-            set_col_visible(chars["aven"]["collection"], True)
-            set_col_visible(chars["rose"]["collection"], True)
-            set_col_visible(chars["ren"]["collection"], cam_type in ("tea_arrive_wide", "ren_cry_cu", "ending_walk_away"))
+                mc_p = (0.35, 5.2, 0.0)
+                set_char_pose(chars["aven"], mc_p, yaw_deg=180.0 if cam_type in ("couple_reveal", "hands_flower_cu") else 0.0, t=t)
 
-            set_char_pose(chars["aven"], aven_p, yaw_deg=-22, t=t, talking=(spk == "aven"), hold_hand_dir=1)
+            set_col_visible(chars["ren"]["collection"], True)
+            set_col_visible(chars["rose"]["collection"], True)
+            set_col_visible(chars["aven"]["collection"], cam_type in ("tea_arrive_wide", "mc_cry_cu", "ending_walk_away"))
+
+            set_char_pose(chars["ren"], bf_p, yaw_deg=-22, t=t, talking=(spk == "ren"), hold_hand_dir=1)
             set_char_pose(chars["rose"], rose_p, yaw_deg=22, t=t + 0.6, talking=(spk == "rose"), shy=True, hold_hand_dir=-1)
-            bq_root.location = Vector((0.0, 1.38, 3.05 + math.sin(t * 1.8) * 0.03))
+            bq_root.location = Vector((-0.05, 1.38, 3.05 + math.sin(t * 1.8) * 0.03))
             bq_root.rotation_euler = (math.radians(10), 0.0, 0.0)
 
         # ---- story-kit measured camera cuts ----
@@ -522,16 +517,16 @@ def render_beat(b):
             pk = eval_curve(SHOUT_CUM, fr30 * 0.45)
             dist = 7.4 - 1.55 * ease - 0.65 * drift - 0.35 * pk
             place_cam((NOTE_POS.x + 0.06 * math.sin(t * 0.9), dist, NOTE_POS.z + 0.05), NOTE_POS, lens=44.0 + 4.0 * drift, shift_y=0.0)
-        elif cam_type == "ren_cu":
-            head = Vector(ren_p) + Vector((0, 0, 4.55))
+        elif cam_type == "mc_cu":
+            head = Vector(mc_p) + Vector((0, 0, 4.55))
             punch = eval_curve(BELL_CUM, max(0.0, fr30 - 3.0))
             place_cam((head.x - 0.3, head.y + 5.3 - 0.6 * ease - 0.4 * punch, head.z + 0.14), head, lens=48.0 + 4.0 * punch, shift_y=-0.06)
-        elif cam_type == "whip_aven_cu":
-            head = Vector(aven_p) + Vector((0, 0, 4.55))
+        elif cam_type == "whip_bf_cu":
+            head = Vector(bf_p) + Vector((0, 0, 4.55))
             wx = -1.6 * (WHIP_LAND ** max(0.0, fr30))
             place_cam((head.x + wx + 0.35, head.y + 5.6 - 0.5 * ease, head.z + 0.14), head, lens=46.0, shift_y=-0.06)
-        elif cam_type == "ots_ren_cu":
-            head = Vector(ren_p) + Vector((0, 0, 4.55))
+        elif cam_type == "ots_mc_cu":
+            head = Vector(mc_p) + Vector((0, 0, 4.55))
             place_cam((head.x - 1.15, head.y + 5.6 - 0.45 * ease - 0.4 * drift, head.z + 0.22), head, lens=46.0, roll_deg=-1.8, shift_y=-0.05)
         elif cam_type == "tea_arrive_wide":
             dist = 13.5 - 1.6 * ease - 1.1 * drift
@@ -540,22 +535,22 @@ def render_beat(b):
             dist = 9.0 - 1.1 * ease - 0.7 * drift
             place_cam((0.0 + 0.25 * math.sin(t * 0.8), dist, 4.25), (0.0, 0.45, 3.85), lens=38.0 + 2.5 * drift, shift_y=-0.03)
         elif cam_type == "hands_flower_cu":
-            # Dramatic close-up directly onto their hands + white tulip bouquet!
             pk = eval_curve(SHOUT_CUM, fr30 * 0.5)
-            tgt = Vector((0.0, 1.38, 3.12))
-            place_cam((0.0 + 0.15 * math.sin(t * 1.1), 5.15 - 0.9 * ease - 0.35 * pk, 3.35), tgt, lens=54.0 + 4.0 * drift, shift_y=0.0)
+            tgt = Vector((-0.05, 1.38, 3.12))
+            place_cam((-0.05 + 0.15 * math.sin(t * 1.1), 5.15 - 0.9 * ease - 0.35 * pk, 3.35), tgt, lens=54.0 + 4.0 * drift, shift_y=0.0)
         elif cam_type == "rose_happy_cu":
             head = Vector(rose_p) + Vector((0, 0, 4.52))
             place_cam((head.x - 0.3, head.y + 5.0 - 0.5 * ease - 0.4 * drift, head.z + 0.12), head, lens=50.0 + 2.5 * drift, shift_y=-0.06)
-        elif cam_type == "aven_smile_cu":
-            head = Vector(aven_p) + Vector((0, 0, 4.55))
+        elif cam_type == "bf_smile_cu":
+            head = Vector(bf_p) + Vector((0, 0, 4.55))
             place_cam((head.x + 0.3, head.y + 5.0 - 0.5 * ease - 0.4 * drift, head.z + 0.12), head, lens=50.0 + 2.5 * drift, shift_y=-0.06)
-        elif cam_type == "ren_cry_cu":
-            head = Vector(ren_p) + Vector((0, 0, 4.55))
-            place_cam((head.x + 0.2, head.y + 4.6 - 0.55 * ease - 0.35 * drift, head.z + 0.08), head, lens=54.0 + 3.0 * drift, roll_deg=1.8, shift_y=-0.05)
-        else:  # ending_walk_away: rich golden-hour sakura street closing frame!
-            dist = 11.8 + 1.8 * ease + 1.1 * drift
-            place_cam((0.25 * math.sin(t * 0.6), dist, 4.45), (0.0, 1.4, 3.95), lens=32.0, shift_y=-0.02)
+        elif cam_type == "mc_cry_cu":
+            # Clean, unobstructed close-up of MC (Aven, dark smoky eyes) with sleek glossy tears!
+            head = Vector(mc_p) + Vector((0, 0, 4.52))
+            place_cam((head.x + 0.18, head.y + 4.6 - 0.5 * ease - 0.35 * drift, head.z + 0.12), head, lens=54.0 + 3.0 * drift, roll_deg=1.6, shift_y=-0.05)
+        else:  # ending_walk_away: Aven crying walking forward RIGHT of couple — zero head overlap!
+            dist = 12.2 + 1.6 * ease + 1.0 * drift
+            place_cam((0.95 + 0.25 * math.sin(t * 0.6), dist, 4.45), (0.85, 1.4, 3.95), lens=32.0, shift_y=-0.02)
 
         scn.render.filepath = os.path.join(OUT_FRAMES, f"f_{gf:05d}.png")
         bpy.ops.render.render(write_still=True)
