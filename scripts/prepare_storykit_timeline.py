@@ -1,4 +1,4 @@
-"""Prepare Kokoro TTS audio (default am_puck voice), exact 24fps beat timeline, and ASS captions."""
+"""Prepare Kokoro TTS audio (am_michael voice for Itz_Apoorvv), 24fps timeline & ASS captions."""
 import json
 import os
 import subprocess
@@ -14,67 +14,67 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 FPS = 24
 NUM_WORKERS = 6
 
-# MC = Aven (dark smoky eyes), Best Friend = Ren (orange hair), Crush = Rose
+# Sweet school crush love story — distinct am_michael voice for Itz_Apoorvv!
 BEATS = [
     {
-        "speaker": "narrator", "voice": "am_puck", "speed": 1.06,
-        "set": "locker_corridor", "cam": "push_wide",
-        "text": "One afternoon in the school locker corridor, I spotted a pink note taped right onto locker two-oh-three.",
+        "speaker": "narrator", "voice": "am_michael", "speed": 1.05,
+        "set": "locker_corridor", "cam": "hook_crash_wide",
+        "text": "My crush didn't even know I existed... until she accidentally taped a love note to my locker.",
     },
     {
-        "speaker": "narrator", "voice": "am_puck", "speed": 1.04,
-        "set": "locker_corridor", "cam": "note_reveal",
-        "text": "It read: Meet me outside Suzukaze Tea after school today. I have something important to tell you. Signed, R.",
+        "speaker": "narrator", "voice": "am_michael", "speed": 1.03,
+        "set": "locker_corridor", "cam": "note_crash_zoom",
+        "text": "Meet me outside Suzukaze Tea after school today. I have something important to tell you. Signed, R.",
     },
     {
-        "speaker": "aven", "voice": "am_puck", "speed": 1.05,
-        "set": "locker_corridor", "cam": "mc_cu",
-        "text": "I stared at it hoping it was for me. I'd had a crush on Rose all year.",
+        "speaker": "ren", "voice": "am_fenrir", "speed": 1.08,
+        "set": "locker_corridor", "cam": "whip_ren_tease",
+        "text": "Bro, no way! Rose literally left her handwriting all over that pink paper!",
     },
     {
-        "speaker": "ren", "voice": "am_fenrir", "speed": 1.06,
-        "set": "locker_corridor", "cam": "whip_bf_cu",
-        "text": "Yo bro! Heading to Suzukaze Tea too? Come on, let's go.",
+        "speaker": "aven", "voice": "am_michael", "speed": 1.04,
+        "set": "locker_corridor", "cam": "ots_aven_blush",
+        "text": "Stop yelling! What if she actually meant to put it on someone else's locker?",
     },
     {
-        "speaker": "narrator", "voice": "am_puck", "speed": 1.06,
-        "set": "locker_corridor", "cam": "ots_mc_cu",
-        "text": "So both of us went. I never asked why my best friend looked so excited.",
+        "speaker": "rose", "voice": "af_bella", "speed": 1.05,
+        "set": "locker_corridor", "cam": "dutch_rose_peek",
+        "text": "Hey... um... don't forget to actually read the whole note before after school, okay?",
     },
     {
-        "speaker": "narrator", "voice": "am_puck", "speed": 1.03,
-        "set": "suzukaze_street", "cam": "tea_arrive_wide",
-        "text": "When I reached Suzukaze Tea after school, my heart completely stopped.",
-    },
-    {
-        "speaker": "narrator", "voice": "am_puck", "speed": 1.00,
-        "set": "suzukaze_street", "cam": "couple_reveal",
-        "text": "My best friend and Rose were already there together.",
-    },
-    {
-        "speaker": "narrator", "voice": "am_puck", "speed": 0.98,
-        "set": "suzukaze_street", "cam": "hands_flower_cu",
-        "text": "Their hands were held together around a bouquet of white flowers.",
+        "speaker": "narrator", "voice": "am_michael", "speed": 1.02,
+        "set": "suzukaze_street", "cam": "fly_arrive_tea",
+        "text": "So at golden hour, I waited outside Suzukaze Tea holding a bouquet of white tulips.",
     },
     {
         "speaker": "rose", "voice": "af_bella", "speed": 1.02,
-        "set": "suzukaze_street", "cam": "rose_happy_cu",
-        "text": "Thank you for coming! I was so scared you wouldn't read my note.",
+        "set": "suzukaze_street", "cam": "impact_rose_arrive",
+        "text": "You actually brought flowers? I thought I was going to embarrass myself alone.",
     },
     {
-        "speaker": "ren", "voice": "am_fenrir", "speed": 1.00,
-        "set": "suzukaze_street", "cam": "bf_smile_cu",
-        "text": "I'm just glad it was meant for me, Rose.",
+        "speaker": "aven", "voice": "am_michael", "speed": 1.00,
+        "set": "suzukaze_street", "cam": "romantic_aven_cu",
+        "text": "White tulips are your favorite, right? Wait... how did I know you didn't mean someone else?",
     },
     {
-        "speaker": "narrator", "voice": "am_puck", "speed": 0.95,
-        "set": "suzukaze_street", "cam": "mc_cry_cu",
-        "text": "The girl I loved had never written that note for me.",
+        "speaker": "rose", "voice": "af_bella", "speed": 0.98,
+        "set": "suzukaze_street", "cam": "romantic_rose_confess",
+        "text": "Because I checked the locker number three times. I've had a crush on you all year.",
     },
     {
-        "speaker": "narrator", "voice": "am_puck", "speed": 0.94,
-        "set": "suzukaze_street", "cam": "ending_walk_away",
-        "text": "Before either of them could see me, I turned around and walked home crying.",
+        "speaker": "narrator", "voice": "am_michael", "speed": 1.00,
+        "set": "suzukaze_street", "cam": "hands_flower_punch",
+        "text": "When her hand brushed mine around those flowers, I completely forgot how to speak.",
+    },
+    {
+        "speaker": "ren", "voice": "am_fenrir", "speed": 1.08,
+        "set": "suzukaze_street", "cam": "whip_ren_spy",
+        "text": "Finally!! Took you two long enough! I'm buying the celebratory tea!",
+    },
+    {
+        "speaker": "narrator", "voice": "am_michael", "speed": 0.98,
+        "set": "suzukaze_street", "cam": "ending_high_pull",
+        "text": "Best mistake that ever happened to me. Comment part two if you want our first date.",
     },
 ]
 
@@ -160,7 +160,7 @@ ass_lines = [
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
     "Style: Main,DejaVu Sans,58,&H00FFFFFF,&H0000FFFF,&H00141418,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,40,40,175,1",
-    "Style: Hi,DejaVu Sans,62,&H008CE6FF,&H0000FFFF,&H00141418,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,40,40,175,1",
+    "Style: Hi,DejaVu Sans,62,&H00A8D8FF,&H0000FFFF,&H00141418,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,40,40,175,1",
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
