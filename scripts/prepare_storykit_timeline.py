@@ -1,8 +1,5 @@
-"""Part 2 of The Wrong Locker Note (happy ending!) — default Kokoro am_puck voice."""
-import json
-import os
-import subprocess
-import wave
+"""Brand-new Aven Stories seamless-loop betrayal/twist story — default am_puck voice."""
+import json, os, subprocess, wave
 from pathlib import Path
 from kokoro_onnx import Kokoro
 import numpy as np
@@ -15,30 +12,31 @@ FPS = 24
 NUM_WORKERS = 6
 
 BEATS = [
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.06, "set": "locker_corridor", "cam": "hook_crash_wide",
-     "text": "Part two. The next morning at school, I ignored my best friend and walked straight past locker two-oh-three."},
-    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.08, "set": "locker_corridor", "cam": "whip_ren_stop",
-     "text": "Bro, wait up! You seriously think Rose and I are together?"},
-    {"speaker": "aven", "voice": "am_puck", "speed": 1.05, "set": "locker_corridor", "cam": "ots_aven_hurt",
-     "text": "I saw you two holding white flowers outside Suzukaze Tea, Ren. I'm not blind."},
-    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.06, "set": "locker_corridor", "cam": "impact_ren_truth",
-     "text": "Idiot! She asked me to hold those tulips while she practiced confessing to you!"},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.05, "set": "locker_corridor", "cam": "note_crash_zoom",
-     "text": "Then Rose ran up, pointing straight at the pink note still taped to my locker."},
-    {"speaker": "rose", "voice": "af_bella", "speed": 1.03, "set": "locker_corridor", "cam": "dutch_rose_confess",
-     "text": "I didn't mess up the number, Aven. Locker two-oh-three was always meant for you."},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.04, "set": "suzukaze_street", "cam": "fly_arrive_tea",
-     "text": "That afternoon, we finally met outside Suzukaze Tea — the way she meant from the start."},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.02, "set": "suzukaze_street", "cam": "hands_flower_punch",
-     "text": "She handed me the white tulips herself, and for the first time, I didn't want to walk away."},
-    {"speaker": "rose", "voice": "af_bella", "speed": 1.01, "set": "suzukaze_street", "cam": "romantic_rose_smile",
-     "text": "Promise we'll come back here every single week after school?"},
-    {"speaker": "aven", "voice": "am_puck", "speed": 1.02, "set": "suzukaze_street", "cam": "romantic_aven_smile",
-     "text": "Every single week. No more wrong guesses."},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.00, "set": "suzukaze_street", "cam": "ren_cheer_whip",
-     "text": "From that day on, we spent every sunset sharing tea, laughing with Ren, and building our happiest days together."},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 0.99, "set": "suzukaze_street", "cam": "ending_high_pull",
-     "text": "I thought I lost the girl of my dreams. Instead, I got the loveliest life with her. Drop a heart for the happy ending."},
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.10, "set": "locker_corridor", "cam": "hook_loop_frame", "pad": 0.08,
+     "text": "my best friend begged me to ignore the note on locker two-oh-three."},
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.09, "set": "locker_corridor", "cam": "note_crash_zoom", "pad": 0.08,
+     "text": "I didn't listen. Because it wasn't a love note. It just warned me not to trust Ren."},
+    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.10, "set": "locker_corridor", "cam": "whip_ren_sus", "pad": 0.08,
+     "text": "Bro, tell me you didn't read what was taped to your locker."},
+    {"speaker": "aven", "voice": "am_puck", "speed": 1.08, "set": "locker_corridor", "cam": "ots_aven_sus", "pad": 0.08,
+     "text": "Why are you sweating, Ren? Who wrote that?"},
+    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.08, "set": "locker_corridor", "cam": "impact_ren_lie", "pad": 0.08,
+     "text": "Nobody! Just some jealous kid. Throw it away and meet me outside Suzukaze Tea."},
+    {"speaker": "rose", "voice": "af_bella", "speed": 1.07, "set": "locker_corridor", "cam": "dutch_rose_warn", "pad": 0.08,
+     "text": "Wait, Aven! If you go there with him alone, you're walking right into his trap."},
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.07, "set": "suzukaze_street", "cam": "fly_arrive_tea", "pad": 0.08,
+     "text": "I went anyway. And right outside Suzukaze Tea, Ren was holding white tulips waiting for Rose."},
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.06, "set": "suzukaze_street", "cam": "hands_flower_punch", "pad": 0.08,
+     "text": "The exact flowers I told him I was buying for my crush."},
+    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.06, "set": "suzukaze_street", "cam": "whip_ren_smirk", "pad": 0.08,
+     "text": "You never noticed? I wasn't helping you. I was keeping you out of my way."},
+    {"speaker": "rose", "voice": "af_bella", "speed": 1.05, "set": "suzukaze_street", "cam": "dutch_rose_twist", "pad": 0.08,
+     "text": "No! I'm the one who warned you. Ren swapped the real note before you woke up."},
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.05, "set": "suzukaze_street", "cam": "aven_realize_cu", "pad": 0.05,
+     "text": "My stomach dropped. I finally realized the whole truth..."},
+    # FINAL BEAT: 0.00s silence + match-cut camera straight back into Beat 0 Frame 1 for an INVISIBLE loop!
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.08, "set": "locker_corridor", "cam": "loop_end_match", "pad": 0.00,
+     "text": "because I finally understood why"},
 ]
 
 kp = Path.home() / ".cache/kokoro"
@@ -51,12 +49,13 @@ for i, b in enumerate(BEATS):
     samples = np.asarray(samples, dtype=np.float32)
     peak = float(np.max(np.abs(samples))) or 1.0
     samples = np.clip(samples / peak * 0.92, -1.0, 1.0)
-    full = np.concatenate([samples, np.zeros(int(sr * 0.22), dtype=np.float32)])
+    pad_s = float(b.get("pad", 0.08))
+    full = np.concatenate([samples, np.zeros(int(sr * pad_s), dtype=np.float32)]) if pad_s > 0 else samples
     with wave.open(str(wav_path), "wb") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr)
         wf.writeframes((full * 32767.0).astype(np.int16).tobytes())
     dur = len(full) / float(sr)
-    n_frames = max(18, int(round(dur * FPS)))
+    n_frames = max(14, int(round(dur * FPS)))
     dur_aligned = n_frames / float(FPS)
     words = b["text"].split()
     weights = [max(2, len(w.strip(".,!?—"))) for w in words]
@@ -93,4 +92,4 @@ for b in timeline:
 (OUT_DIR / "captions.ass").write_text("\n".join(ass) + "\n", encoding="utf-8")
 (OUT_DIR / "timeline.json").write_text(json.dumps({"fps": FPS, "width": 720, "height": 1280, "total_frames": cur_frame,
                                                      "total_dur": round(cur_t, 3), "num_workers": NUM_WORKERS, "beats": timeline}, indent=2), encoding="utf-8")
-print(f"Prepared Part 2: {len(timeline)} beats | {cur_frame} frames | {cur_t:.2f}s")
+print(f"Prepared Seamless-Loop Story: {len(timeline)} beats | {cur_frame} frames | {cur_t:.2f}s")
