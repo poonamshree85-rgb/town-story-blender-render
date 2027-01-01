@@ -1,0 +1,48 @@
+name: Preview All Assets — See You Tomorrow, Love
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system GL deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2 fonts-dejavu-core
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+      - name: Clone story-kit (classic R6 hair/rigs)
+        run: git clone --depth 1 https://github.com/cashddash/story-kit.git story_kit
+      - name: Download assets-tsumazi-glb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+      - name: Ensure Pillow & NumPy in Blender Python
+        run: |
+          BPY=$(ls ~/blender/*/python/bin/python3* | head -n 1)
+          "$BPY" -m pip install --quiet pillow numpy
+      - name: Render ALL assets in ONE frame
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1440x960x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_tomorrow_all_assets.py
+          ls -lh all_assets_one_frame.png
+      - name: Publish all_assets_one_frame.png to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "tomorrow-assets-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
+            all_assets_one_frame.png \
+            --title "See You Tomorrow, Love — All Assets in One Frame" \
+            --notes "Aven (+ crooked scarf), Rose (cozy sweater), Dad, Chair, Diner Plate, Phone, Xmas Tree + Gifts, Memorial Candle & 5 new set previews."
