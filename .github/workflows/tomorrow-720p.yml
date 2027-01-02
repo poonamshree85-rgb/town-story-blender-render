@@ -2,6 +2,11 @@ name: Render See You Tomorrow Love 720p (Ready-Made GLBs)
 
 on:
   workflow_dispatch:
+    inputs:
+      samples:
+        description: 'EEVEE samples per frame'
+        required: false
+        default: '8'
 
 permissions:
   contents: write
@@ -12,69 +17,119 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng libsndfile1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
+        with:
+          python-version: '3.12'
       - uses: actions/cache@v4
-        with: { path: ~/.cache/kokoro, key: kokoro-onnx-v1.0-linux-x64 }
+        with:
+          path: ~/.cache/kokoro
+          key: kokoro-onnx-v1.0-linux-x64
       - name: Install Kokoro TTS
         run: |
           pip install --upgrade pip 'kokoro-onnx==0.6.1' numpy pillow
           mkdir -p "$HOME/.cache/kokoro"
           for file in kokoro-v1.0.onnx voices-v1.0.bin; do
             dest="$HOME/.cache/kokoro/$file"
-            [ -s "$dest" ] || curl --fail -L --retry 5 "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$file" -o "$dest"
+            if [ ! -s "$dest" ]; then
+              curl --fail -L --retry 5 "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$file" -o "$dest"
+            fi
           done
-      - run: python scripts/prepare_tomorrow_timeline.py
+      - name: Prepare timeline & captions
+        run: python scripts/prepare_tomorrow_timeline.py
       - uses: actions/upload-artifact@v4
-        with: { name: tomorrow-build, path: storykit_build/ }
+        with:
+          name: tomorrow-build
+          path: storykit_build/
 
   render:
     needs: prepare
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix: { seg: [0, 1, 2, 3, 4, 5] }
+      matrix:
+        seg: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: tomorrow-build, path: storykit_build }
+        with:
+          name: tomorrow-build
+          path: storykit_build
       - name: Install GL deps
-        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libglu1-mesa libxrandr2
       - uses: actions/cache@v4
-        with: { path: ~/blender, key: blender-linux-x64-v5 }
-      - run: git clone --depth 1 https://github.com/cashddash/story-kit.git story_kit
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: mkdir -p ai_assets && gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
-      - run: BPY=$(ls ~/blender/*/python/bin/python3* | head -n 1); "$BPY" -m pip install --quiet pillow numpy
-      - env: { LIBGL_ALWAYS_SOFTWARE: "1", SEG_IDX: "${{ matrix.seg }}", NUM_SEGS: "6", SAMPLES: "8" }
-        run: xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_tomorrow_720p.py
+        with:
+          path: ~/blender
+          key: blender-linux-x64-v5
+      - name: Clone story-kit
+        run: git clone --depth 1 https://github.com/cashddash/story-kit.git story_kit
+      - name: Download assets-tsumazi-glb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ai_assets
+          gh release download assets-tsumazi-glb -R "${{ github.repository }}" -D ai_assets --clobber
+      - name: Install Pillow & NumPy in Blender Python
+        run: |
+          BPY=$(ls ~/blender/*/python/bin/python3* | head -n 1)
+          "$BPY" -m pip install --quiet pillow numpy
+      - name: Render 720p frames for segment ${{ matrix.seg }}
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          SEG_IDX: ${{ matrix.seg }}
+          NUM_SEGS: "6"
+          SAMPLES: ${{ github.event.inputs.samples || '8' }}
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/blender/blender -b --python-exit-code 1 --python scripts/render_tomorrow_720p.py
       - uses: actions/upload-artifact@v4
-        with: { name: tframes-${{ matrix.seg }}, path: storykit_build/frames_${{ matrix.seg }}/ }
+        with:
+          name: tframes-${{ matrix.seg }}
+          path: storykit_build/frames_${{ matrix.seg }}/
 
   mux:
     needs: [prepare, render]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: tomorrow-build, path: storykit_build }
+        with:
+          name: tomorrow-build
+          path: storykit_build
       - uses: actions/download-artifact@v4
-        with: { pattern: tframes-*, path: all_frames, merge-multiple: true }
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core && pip install --break-system-packages pillow
-      - run: |
+        with:
+          pattern: tframes-*
+          path: all_frames
+          merge-multiple: true
+      - name: Install FFmpeg & Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install --break-system-packages pillow
+      - name: Encode final 720p MP4 & contact sheet
+        run: |
           ffmpeg -y -framerate 24 -i all_frames/f_%05d.png -i storykit_build/voice_full.wav \
             -vf "ass=storykit_build/captions.ass" -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p \
             -c:a aac -b:a 192k -shortest out.mp4
           python3 - <<'PY'
           import glob, math
           from PIL import Image
-          fs = sorted(glob.glob("all_frames/f_*.png")); picks = fs[::max(1,len(fs)//24)][:24]
-          tw, th, cols = 240, 426, 6; sh = Image.new("RGB", (cols*tw, math.ceil(len(picks)/cols)*th), (18,18,22))
-          for i, p in enumerate(picks): sh.paste(Image.open(p).convert("RGB").resize((tw,th), Image.Resampling.LANCZOS), ((i%cols)*tw, (i//cols)*th))
+          fs = sorted(glob.glob("all_frames/f_*.png"))
+          picks = fs[::max(1, len(fs)//24)][:24]
+          tw, th, cols = 240, 426, 6
+          sh = Image.new("RGB", (cols*tw, math.ceil(len(picks)/cols)*th), (18, 18, 22))
+          for i, p in enumerate(picks):
+              sh.paste(Image.open(p).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS), ((i%cols)*tw, (i//cols)*th))
           sh.save("sheet_01.jpg", quality=92)
           PY
-      - env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Publish final 720p MP4 to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "tomorrow-720p-${{ github.run_id }}" --repo "${{ github.repository }}" \
-            out.mp4 sheet_01.jpg --title "See You Tomorrow, Love — 720p (Ready-Made GLBs)" \
+          gh release create "tomorrow-720p-${{ github.run_id }}" \
+            --repo "${{ github.repository }}" \
+            out.mp4 sheet_01.jpg \
+            --title "See You Tomorrow, Love — 720p (Ready-Made GLBs)" \
             --notes "Ready-made house & chair GLBs, Aven (+ crooked scarf), Rose, Dad, default am_puck voice, seamless loop."
