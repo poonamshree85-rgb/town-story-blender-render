@@ -1,4 +1,4 @@
-"""Brand-new Aven Stories seamless-loop betrayal/twist story — default am_puck voice."""
+"""Prepare 'He Paid Her to Make My Crush Jealous' — default am_puck + seamless loop."""
 import json, os, subprocess, wave
 from pathlib import Path
 from kokoro_onnx import Kokoro
@@ -10,30 +10,30 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 FPS, NUM_WORKERS = 24, 6
 
 BEATS = [
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.10, "set": "locker_corridor", "cam": "hook_loop_frame", "pad": 0.08,
-     "text": "my best friend begged me to ignore the note on locker two-oh-three."},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.09, "set": "locker_corridor", "cam": "note_crash_zoom", "pad": 0.08,
-     "text": "I didn't listen. Because it wasn't a love note. It just warned me not to trust Ren."},
-    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.10, "set": "locker_corridor", "cam": "whip_ren_sus", "pad": 0.08,
-     "text": "Bro, tell me you didn't read what was taped to your locker."},
-    {"speaker": "aven", "voice": "am_puck", "speed": 1.08, "set": "locker_corridor", "cam": "ots_aven_sus", "pad": 0.08,
-     "text": "Why are you sweating, Ren? Who wrote that?"},
-    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.08, "set": "locker_corridor", "cam": "impact_ren_lie", "pad": 0.08,
-     "text": "Nobody! Just some jealous kid. Throw it away and meet me outside Suzukaze Tea."},
-    {"speaker": "rose", "voice": "af_bella", "speed": 1.07, "set": "locker_corridor", "cam": "dutch_rose_warn", "pad": 0.08,
-     "text": "Wait, Aven! If you go there with him alone, you're walking right into his trap."},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.07, "set": "suzukaze_street", "cam": "fly_arrive_tea", "pad": 0.08,
-     "text": "I went anyway. And right outside Suzukaze Tea, Ren was holding white tulips waiting for Rose."},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.06, "set": "suzukaze_street", "cam": "hands_flower_punch", "pad": 0.08,
-     "text": "The exact flowers I told him I was buying for my crush."},
-    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.06, "set": "suzukaze_street", "cam": "whip_ren_smirk", "pad": 0.08,
-     "text": "You never noticed? I wasn't helping you. I was keeping you out of my way."},
-    {"speaker": "rose", "voice": "af_bella", "speed": 1.05, "set": "suzukaze_street", "cam": "dutch_rose_twist", "pad": 0.08,
-     "text": "No! I'm the one who warned you. Ren swapped the real note before you woke up."},
-    {"speaker": "narrator", "voice": "am_puck", "speed": 1.05, "set": "suzukaze_street", "cam": "aven_realize_cu", "pad": 0.05,
-     "text": "My stomach dropped. I finally realized the whole truth..."},
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.09, "set": "locker_corridor", "cam": "hook_loop_frame", "pad": 0.08,
+     "text": "my best friend bet me fifty bucks that my crush would get jealous if I stopped talking to her."},
+    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.09, "set": "locker_corridor", "cam": "whip_ren_dare", "pad": 0.08,
+     "text": "Bro, trust me! Walk past Rose like she's invisible. Watch her lose her mind."},
+    {"speaker": "aven", "voice": "am_puck", "speed": 1.07, "set": "locker_corridor", "cam": "ots_aven_doubt", "pad": 0.08,
+     "text": "That's the dumbest plan you've ever had, Ren. What if she just ignores me back?"},
+    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.08, "set": "locker_corridor", "cam": "impact_ren_bet", "pad": 0.08,
+     "text": "Fifty bucks says she talks to you before lunch. Deal?"},
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.07, "set": "locker_corridor", "cam": "aven_walk_push", "pad": 0.08,
+     "text": "So the next morning, I kept my eyes glued to the floor and walked straight past her."},
+    {"speaker": "narrator", "voice": "am_puck", "speed": 1.06, "set": "locker_corridor", "cam": "dutch_rose_silent", "pad": 0.08,
+     "text": "For three whole seconds, the entire hallway went dead silent."},
+    {"speaker": "rose", "voice": "af_bella", "speed": 1.06, "set": "locker_corridor", "cam": "shout_rose_stop", "pad": 0.08,
+     "text": "Hey, Aven! Are you seriously going to walk past me without saying good morning?"},
+    {"speaker": "aven", "voice": "am_puck", "speed": 1.06, "set": "locker_corridor", "cam": "punch_aven_freeze", "pad": 0.08,
+     "text": "Uh... sorry, Rose. I'm just... kind of in a rush."},
+    {"speaker": "rose", "voice": "af_bella", "speed": 1.05, "set": "locker_corridor", "cam": "rose_twist_push", "pad": 0.08,
+     "text": "Stop acting. Here — take this fifty bucks back."},
+    {"speaker": "rose", "voice": "af_bella", "speed": 1.04, "set": "locker_corridor", "cam": "impact_rose_truth", "pad": 0.08,
+     "text": "Ren tried paying me to make you jealous too. I told him I already liked you."},
+    {"speaker": "ren", "voice": "am_fenrir", "speed": 1.10, "set": "locker_corridor", "cam": "whip_ren_caught", "pad": 0.05,
+     "text": "Wait — you weren't supposed to tell him! Hey, I'm still down fifty bucks!"},
     {"speaker": "narrator", "voice": "am_puck", "speed": 1.08, "set": "locker_corridor", "cam": "loop_end_match", "pad": 0.00,
-     "text": "because I finally understood why"},
+     "text": "I stared at Ren laughing behind me, realizing how"},
 ]
 
 kp = Path.home() / ".cache/kokoro"
@@ -79,4 +79,4 @@ for b in timeline:
 (OUT_DIR / "captions.ass").write_text("\n".join(ass) + "\n", encoding="utf-8")
 (OUT_DIR / "timeline.json").write_text(json.dumps({"fps": FPS, "width": 720, "height": 1280, "total_frames": cur_frame,
                                                      "total_dur": round(cur_t, 3), "num_workers": NUM_WORKERS, "beats": timeline}, indent=2), encoding="utf-8")
-print(f"Prepared Seamless-Loop Story: {len(timeline)} beats | {cur_frame} frames | {cur_t:.2f}s")
+print(f"Prepared Bet Story: {len(timeline)} beats | {cur_frame} frames | {cur_t:.2f}s")
